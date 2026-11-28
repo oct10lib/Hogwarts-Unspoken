@@ -15,6 +15,8 @@ for(const day of days) for(const branch of [0,1]){
    await new Promise(r=>setTimeout(r,0));
    const text=document.body.innerText;
    if(text.includes('> 重要：')||text.includes('> Day16'))throw Error('authoring instruction leaked');
+   const paper=document.querySelector('.younghoon-paper-note');
+   if(paper){if(paper.dataset.ready==='true')paper.click();continue;}
    const wish=document.querySelector('.younghoon-wish');
    if(wish){const input=wish.querySelector('textarea');if(input){if(!input.value){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'愿这个冬天温暖。');input.dispatchEvent(new Event('input',{bubbles:true}));}else wish.querySelector('button:not([disabled])')?.click();}continue;}
    const dialog=document.querySelector('dialog[open]');

@@ -1,0 +1,40 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4183/';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});const errors=[];
+for(const branch of [0,1]){
+ const context=await browser.newContext({viewport:branch?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block'});
+ if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(context);
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const run='young-note-'+branch,key='hogwarts-younghoon-v1:'+run;
+ await page.goto(base);await page.evaluate(({run,key})=>{
+  localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'林星',house:'ravenclaw',year:7,loveInterest:'younghoon',runId:run}));
+  localStorage.setItem(key,JSON.stringify({day:13,beat:2,cursor:{position:14},clues:[],affinity:40,open:true}));
+ },{run,key});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.getByText('上面写着：',{exact:true}).waitFor();
+ assert.equal(await page.locator('.scene-dialogue').getByText('你刚才那句话已经改了四遍。',{exact:true}).count(),0);
+ await page.locator('.scene-current-step button').click();
+ const popup=page.locator('.younghoon-paper-note');await popup.waitFor();
+ await popup.click({position:{x:10,y:10}});assert.equal(await popup.count(),1);
+ await page.waitForFunction(()=>document.querySelector('.younghoon-note-line-0')?.textContent.length>1);
+ assert.equal(await page.locator('.younghoon-note-line-1').textContent(),'');
+ await page.waitForFunction(()=>document.querySelector('.younghoon-note-line-1')?.textContent.length>0);
+ assert.equal(await page.locator('.younghoon-note-line-2').textContent(),'');
+ await page.waitForFunction(()=>document.querySelector('.younghoon-paper-note')?.dataset.ready==='true');
+ const values=await page.locator('.younghoon-note-line').allTextContents();assert.deepEqual(values,['你刚才那句话已经改了四遍','你一直在偷看我？','因为你每次改完都会叹气']);
+ assert.ok(await page.evaluate(()=>document.fonts.check('26px "Younghoon Casual"','你刚才那句话已经改了四遍因为你每次改完都会叹气')&&document.fonts.check('26px "Younghoon Neat"','你一直在偷看我？')),'real handwriting fonts must load');
+ const families=await page.locator('.younghoon-note-line').evaluateAll(lines=>lines.map(e=>getComputedStyle(e).fontFamily));assert.equal(families[0],families[2]);assert.notEqual(families[0],families[1]);
+ await page.screenshot({path:`work/younghoon-note-${branch}.png`});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();await popup.waitFor();
+ await page.waitForFunction(()=>document.querySelector('.younghoon-paper-note')?.dataset.ready==='true');
+ await popup.click({position:{x:10,y:10}});
+ await page.getByText('你看着那行字，差点笑出声。',{exact:true}).waitFor();
+ assert.equal(await page.locator('.scene-dialogue').getByText('你刚才那句话已经改了四遍。',{exact:true}).count(),0);
+ assert.equal(await page.locator('.scene-dialogue').getByText('你一直在偷看我？',{exact:true}).count(),0);
+ assert.equal(await page.locator('.scene-dialogue').getByText('因为你每次改完都会叹气。',{exact:true}).count(),0);
+ await page.evaluate(async branch=>{for(let i=0;i<1000;i++){await new Promise(r=>setTimeout(r,0));const choices=document.querySelectorAll('.hogwarts-device-choices:not(.scene-fixed-reply) button');if(choices.length===2){choices[branch].click();return;}document.querySelector('.scene-current-step button,.scene-fixed-reply button')?.click();}throw Error('no original choices');},branch);
+ const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);assert.equal(saved.younghoonPaperNote.done,true);assert.equal(saved.beat,3);assert.equal(saved.affinity,branch?41:42);
+ console.log('PASS paper note branch',branch,'ordered handwriting, no duplicate prose, correct resume, refresh and original choice score');await context.close();
+}
+await browser.close();assert.deepEqual(errors,[]);

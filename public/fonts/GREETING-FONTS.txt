@@ -17,3 +17,8 @@ Casual library note handwriting (web subsets):
 - library-note-casual.ttf: Zhi Mang Xing Regular, first note. Source: https://github.com/google/fonts/tree/main/ofl/zhimangxing ; License: ZhiMangXing-OFL.txt.
 - library-note-natural.ttf: Long Cang Regular, second note. Source: https://github.com/google/fonts/tree/main/ofl/longcang ; License: LongCang-OFL.txt.
 Both use the original handwritten glyph outlines, without synthetic bold or italic.
+
+Younghoon Day 13 paper note:
+- younghoon-note-casual.ttf: Zhi Mang Xing, original outlines subset for first/third lines; ZhiMangXing-OFL.txt.
+- younghoon-note-neat.ttf: Long Cang, original outlines subset for player reply; LongCang-OFL.txt.
+Sources as above; no synthetic bold or italic.

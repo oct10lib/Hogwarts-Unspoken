@@ -1,0 +1,15 @@
+@font-face{font-family:"Younghoon Casual";src:url("/fonts/younghoon-note-casual.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Younghoon Neat";src:url("/fonts/younghoon-note-neat.ttf") format("truetype");font-display:swap}
+.younghoon-paper-note{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:transparent;outline:none}
+.younghoon-paper-note::backdrop{background:#19160fb3;backdrop-filter:blur(3px)}
+.younghoon-note-sheet{position:absolute;left:50%;top:50%;width:min(88vw,470px);box-sizing:border-box;min-height:245px;padding:30px 23px;transform:translate(-50%,-50%) rotate(-.5deg);border-radius:3px 8px 5px 2px;background:radial-gradient(ellipse at 8% 12%,#95633030,transparent 38%),radial-gradient(ellipse at 86% 78%,#92653720,transparent 44%),repeating-linear-gradient(7deg,#fff1 0 1px,transparent 1px 5px),linear-gradient(110deg,#d3b57d,#efdcac 42%,#e4ca95 85%,#c8aa72);box-shadow:0 18px 42px #0005,0 2px 4px #0003,inset 0 0 17px #996b3333;animation:younghoon-note-arrive 1.1s cubic-bezier(.2,.7,.25,1) both}
+.younghoon-note-sheet::before{content:"";position:absolute;inset:0;opacity:.23;border-radius:inherit;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23836b49' filter='url(%23n)' opacity='.45' d='M0 0h180v120H0z'/%3E%3C/svg%3E")}
+.younghoon-note-sheet::after{content:"";position:absolute;inset:2px;border:1px solid #9c7c3e24;border-radius:inherit;box-shadow:inset 0 -5px 8px #86623015;pointer-events:none;clip-path:polygon(0 1%,97% 0,100% 4%,99% 96%,95% 100%,1% 98%)}
+.younghoon-note-line{position:relative;min-height:42px;margin:0;line-height:1.7;white-space:nowrap;font-size:clamp(19px,4.8vw,27px);font-weight:400;font-synthesis:none;font-family:"Younghoon Casual",cursive;color:#37291d;transform:rotate(-2deg)}
+.younghoon-note-line-1{margin-top:18px;text-align:right;font-family:"Younghoon Neat",cursive;color:#634733;transform:rotate(1deg)}
+.younghoon-note-line-2{margin-top:20px;transform:rotate(-1.5deg)}
+.younghoon-note-line span{display:inline-block;animation:younghoon-note-ink .25s ease-out both}
+.younghoon-paper-note[data-ready=true]{cursor:pointer}
+@keyframes younghoon-note-arrive{0%{opacity:0;transform:translate(-95%,-40%) rotate(-5deg)}70%{opacity:1;transform:translate(-49%,-51%) rotate(.8deg)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-.5deg)}}
+@keyframes younghoon-note-ink{from{opacity:0;filter:blur(.5px)}to{opacity:1;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.younghoon-note-sheet{animation:younghoon-note-ink .2s both}}
