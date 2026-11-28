@@ -14,6 +14,7 @@ export const mapRooms = [
 ] as const;
 
 export const mapLandmarks: Partial<Record<string, readonly [number, number]>> = {
+  "三楼空教室外": [235, 245],
   ...jacobMapLocations,
   ...ericMapLocations,
   ...juyeonMapLocations,

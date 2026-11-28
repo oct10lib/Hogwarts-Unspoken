@@ -1,5 +1,14 @@
 // Coordinate metadata for the approved Juyeon itinerary. Narrative labels remain verbatim.
 export const juyeonMapLocations: Record<string, readonly [number, number]> = {
+  "四楼陈列室外的回廊": [210, 190],
+  "课外魔咒练习室": [260, 245],
+  "霍格沃茨礼堂": [276, 316],
+  "温室附近的神奇动物饲养区": [82, 493],
+  "城堡侧翼的旧教室": [260, 245],
+  "蜂蜜公爵糖果店": [70, 548],
+  "霍格沃茨庭院临时冰场": [82, 436],
+  "霍格莫德广场": [94, 548],
+  "霍格沃茨旧奖品陈列室": [228, 208],
   "入口庭院": [
     82,
     436

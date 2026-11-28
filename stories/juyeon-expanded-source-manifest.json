@@ -1,0 +1,30 @@
+[
+  {
+    "file": "story-archive/juyeon-day02-07-11-additions-approved.md",
+    "sourceCommit": "0a026889be580bbbc2d103888780007a2665cd89",
+    "sha256": "be1794375ca26db80b5323d269352f99ef2f9102cb8cc362eaa2e91767685ce1",
+    "bytes": 11204,
+    "lines": 243
+  },
+  {
+    "file": "story-archive/juyeon-day13-16-19-21-additions-approved.md",
+    "sourceCommit": "0a026889be580bbbc2d103888780007a2665cd89",
+    "sha256": "326ef66d342e966767bdc35dc164938b7c7e50a958086fef92b2b063a8b4eaf0",
+    "bytes": 12635,
+    "lines": 251
+  },
+  {
+    "file": "story-archive/juyeon-day22-24-25-additions-approved.md",
+    "sourceCommit": "0a026889be580bbbc2d103888780007a2665cd89",
+    "sha256": "07a23bb18aa6926cb89e79fa8ad6027b2bc8750237e56d2f9fe14e3f20ee6473",
+    "bytes": 11212,
+    "lines": 221
+  },
+  {
+    "file": "story-archive/juyeon-day27-29-additions-approved.md",
+    "sourceCommit": "0a026889be580bbbc2d103888780007a2665cd89",
+    "sha256": "174a44e4e86d5930e7d0042f7cf02b45b4f8170cd5509a3b680215eec1e52a4f",
+    "bytes": 8377,
+    "lines": 151
+  }
+]

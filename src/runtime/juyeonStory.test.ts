@@ -1,10 +1,11 @@
+import corrections from "../../stories/juyeon-expanded-approved-adaptations.json";
 import { describe, expect, it } from "vitest";
 import { juyeonDays, juyeonEndings, juyeonEndingFor, juyeonStage } from "./juyeonStory";
 import { knownMapPoint } from "./mapLocations";
 import { characterLocations } from "./characterLocations";
 import { sharedRules } from "./sharedRules";
 
-const raw = import.meta.glob("../../story-archive/juyeon-day*-full.md", { eager: true, query: "?raw", import: "default" }) as Record<string,string>;
+const raw = import.meta.glob(["../../story-archive/juyeon-day*-full.md", "../../story-archive/juyeon-day*-additions-approved.md"], { eager: true, query: "?raw", import: "default" }) as Record<string,string>;
 const tidy = (s:string) => s.replaceAll("**", "").trim();
 describe("Approved Juyeon route", () => {
   it("contains every day and source-backed text, reply and choice verbatim", () => {
@@ -15,7 +16,8 @@ describe("Approved Juyeon route", () => {
         const source = (line as {source?:{file:string;line:number}}).source;
         expect(source).toBeDefined();
         const original=tidy(raw[`../../story-archive/${source!.file}`].split(/\r?\n/)[source!.line-1]);
-        expect(original).toContain(line.body);
+        const approved = corrections.replacements.find(r => r.day === day.day && r.to === line.body);
+        expect(original).toContain(approved?.from ?? line.body);
       }
     }
   });

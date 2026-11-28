@@ -1,3 +1,4 @@
+import { migrateJuyeonProgress } from "./juyeonStory";
 import { jacobPreviewProgress } from "./jcodeExpandedStory";
 import { hyunjaePreviewProgress } from "./hyunjaeExpandedStory";
 import { quidditchStage } from "./quidditchStage";
@@ -11,7 +12,7 @@ import { spendGalleons } from "./MagicalShops";
 import { jcodeDays, jcodeEndings, jcodeEndingFor, type JcodeEndingKind } from "./jcodeStory";
 
 type Cursor = { position: number; accepted?: boolean };
-export type Progress = { ericChristmasCard?: { startedAt: number; done?: boolean }; ericBirthdayCard?: { draft: string; opened?: boolean; submitted?: string; done?: boolean }; ericPaperStar?: { startedAt: number; done?: boolean }; juyeonEndingLetter?: { kind: JcodeEndingKind; startedAt: number; done?: boolean }; juyeonGreeting?: { startedAt: number; done?: boolean }; juyeonStarChart?: { startedAt: number; done?: boolean }; truthParchmentUntil?: number; starWishUntil?: number; starWishEntry?: { draft: string; submitted?: string; foldUntil?: number; done?: boolean }; day: number; beat: number; option?: number; cursor: Cursor; clues: string[]; affinity: number; team?: string; attended?: Record<string, boolean>; time?: string; open: boolean; done?: boolean; ending?: JcodeEndingKind; wishSubmitted?: boolean; choiceHistory?: Record<string, number>; mailHistory?: { day: number; time: string; lines: { speaker?: string; body: string; photo?: boolean }[] }[]; wagerStake?: number; wagerClaimed?: boolean; mailBacklog?: Record<number, { beat: number; option?: number; cursor: Cursor }> };
+export type Progress = { juyeonExpansionVersion?: 1; ericChristmasCard?: { startedAt: number; done?: boolean }; ericBirthdayCard?: { draft: string; opened?: boolean; submitted?: string; done?: boolean }; ericPaperStar?: { startedAt: number; done?: boolean }; juyeonEndingLetter?: { kind: JcodeEndingKind; startedAt: number; done?: boolean }; juyeonGreeting?: { startedAt: number; done?: boolean }; juyeonStarChart?: { startedAt: number; done?: boolean }; truthParchmentUntil?: number; starWishUntil?: number; starWishEntry?: { draft: string; submitted?: string; foldUntil?: number; done?: boolean }; day: number; beat: number; option?: number; cursor: Cursor; clues: string[]; affinity: number; team?: string; attended?: Record<string, boolean>; time?: string; open: boolean; done?: boolean; ending?: JcodeEndingKind; wishSubmitted?: boolean; choiceHistory?: Record<string, number>; mailHistory?: { day: number; time: string; lines: { speaker?: string; body: string; photo?: boolean }[] }[]; wagerStake?: number; wagerClaimed?: boolean; mailBacklog?: Record<number, { beat: number; option?: number; cursor: Cursor }> };
 const first = (day: number): Progress => ({ day, beat: 0, cursor: { position: 0 }, clues: [], affinity: 0, open: false });
 
 export function useJcodeProgress(key: string, enabled: boolean, previewDay?: number, previewEnding?: JcodeEndingKind, younghoon = false, sunwoo = false, juyeon = false, eric = false, hyunjae = false, jacob = false) {
@@ -24,8 +25,9 @@ export function useJcodeProgress(key: string, enabled: boolean, previewDay?: num
     if (previewDay) return { ...first(previewDay), open: true };
     try {
       const saved = localStorage.getItem(storageKey);
-      return saved ? JSON.parse(saved) as Progress : first(1);
-    } catch { return first(1); }
+      const loaded = saved ? JSON.parse(saved) as Progress : first(1);
+      return juyeon ? migrateJuyeonProgress(loaded) : loaded;
+    } catch { return juyeon ? migrateJuyeonProgress(first(1)) : first(1); }
   });
   const update = useCallback((patch: Partial<Progress>) => {
     setProgress(previous => {

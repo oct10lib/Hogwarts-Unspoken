@@ -1,3 +1,4 @@
+import continuity from "../../stories/younghoon-approved-continuity-fixes.json";
 import { expect, test } from "vitest";
 const sources = import.meta.glob("../../story-archive/younghoon-day*-full.md", { eager: true, query: "?raw", import: "default" }) as Record<string, string>;
 import { younghoonDays, younghoonEndings } from "./younghoonStory";
@@ -24,7 +25,8 @@ test("every authored dialogue and narration line survives verbatim across all br
     for (const raw of rows) {
       const row=raw.trim().replace(/^\*\*(.*?)\*\*/,"$1");
       if (!row || /^(#|>|【|固定回复|玩家固定回复|玩家回复|后续通信|设定：|道具：|《|[AB]$|[ABC]｜|金泳勋：$|END·|魔法相册|连续性|触发提示|12月\d+日 ·)/.test(row)) continue;
-      const text=row.match(/^(?:金泳勋|你)：「(.*)」$/)?.[1] ?? row.replace(/^\*|\*$/g,"");
+      let text=row.match(/^(?:金泳勋|你)：「(.*)」$/)?.[1] ?? row.replace(/^\*|\*$/g,"");
+      for (const fix of continuity.replacements.filter(fix => fix.day === day)) text = text.replaceAll(fix.before, fix.after ?? "");
       expect(compiled.includes(text), `Day ${day}: ${text}`).toBe(true);
     }
   }

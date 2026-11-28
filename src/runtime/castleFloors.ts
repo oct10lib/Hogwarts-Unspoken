@@ -5,7 +5,7 @@ import { knownMapPoint } from "./mapLocations";
 export type CastleFloorId = "one" | "two" | "three" | "four" | "dungeons" | "towers" | "grounds";
 export const castleFloors: { id: CastleFloorId; title: string; rooms: string[] }[] = [
   { id: "towers", title: "高层与塔楼", rooms: ["天文塔", "北塔占卜教室", "格兰芬多公共休息室", "拉文克劳公共休息室", "校长办公室", "有求必应屋", "西塔猫头鹰棚", "旧观测室"] },
-  { id: "four", title: "四层", rooms: ["魔咒课教室", "级长浴室", "古代如尼文教室", "算术占卜教室"] },
+  { id: "four", title: "四层", rooms: ["魔咒课教室", "级长浴室", "古代如尼文教室", "算术占卜教室", "旧奖品陈列室"] },
   { id: "three", title: "三层", rooms: ["变形课教室", "校医院", "麻瓜研究教室", "空教室", "哭泣的桃金娘盥洗室", "独眼女巫通道"] },
   { id: "two", title: "二层", rooms: ["黑魔法防御术教室", "图书馆", "魔法史教室", "公共活动室", "图书馆禁书区"] },
   { id: "one", title: "一层", rooms: ["门厅", "大礼堂", "奖品陈列室", "盔甲走廊"] },
@@ -19,6 +19,8 @@ export const classroomLocations: Record<string,string> = {
   "自习与作业": "图书馆", "毕业研究": "图书馆", "N.E.W.T.复习": "图书馆", "导师答疑": "图书馆",
 };
 const aliases: [RegExp,string][] = [
+  [/^城堡侧翼的旧教室$/, "空教室"],
+  [/旧奖品陈列室/, "旧奖品陈列室"],
   [/^(?:秘密花园的石亭|第三温室旁小路)$/, "温室"], [/^城堡前小路$/, "入口庭院"],
   [/魁地奇|球场|看台|球员|器材棚/,"魁地奇球场"], [/海格/,"海格小屋"], [/神奇动物|神奇生物/,"神奇动物课场地"],
   [/温室|草药/,"温室"], [/黑湖|湖畔|毛榉/,"黑湖"], [/打人柳/,"打人柳"], [/禁林/,"禁林"], [/有顶桥|石桥/,"有顶桥"],

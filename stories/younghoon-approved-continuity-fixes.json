@@ -1,0 +1,195 @@
+{
+  "baseline": "e64efe3666266cc9535dd058f904636774db8b0a",
+  "scope": "User approved all confirmed continuity issues including Day 25–31; optional author-decision items 25–32 remain unchanged.",
+  "replacements": [
+    {
+      "day": 3,
+      "file": "stories/younghoon-01.json",
+      "before": "昨天墨水留下的痕迹。",
+      "after": "前天墨水留下的痕迹。",
+      "occurrences": 1
+    },
+    {
+      "day": 3,
+      "file": "stories/younghoon-01.json",
+      "before": "今天谢谢你陪我在书架之间找了那么久。",
+      "after": "今天谢谢你陪我在回廊检查那些魔法痕迹。",
+      "occurrences": 1
+    },
+    {
+      "day": 3,
+      "file": "stories/younghoon-01.json",
+      "before": "我可不想再看见我们两个对着书架忘了时间。",
+      "after": "我可不想我们两个对着书架忘了时间。",
+      "occurrences": 1
+    },
+    {
+      "day": 7,
+      "file": "stories/younghoon-05.json",
+      "before": "你是在故意重复我昨天说的话吗？",
+      "after": "你是在故意重复我之前说的话吗？",
+      "occurrences": 1
+    },
+    {
+      "day": 16,
+      "file": "stories/younghoon-13.json",
+      "before": "你不是说会躲开吗？",
+      "after": "你怎么没躲开？",
+      "occurrences": 1
+    },
+    {
+      "day": 16,
+      "file": "stories/younghoon-13.json",
+      "before": "第二句话就是指责我没有躲开。",
+      "after": "第二句话就是问我怎么没躲开。",
+      "occurrences": 1
+    },
+    {
+      "day": 16,
+      "file": "stories/younghoon-13.json",
+      "before": "明明是你先说自己能躲开的。",
+      "after": "明明是你自己没有躲开的。",
+      "occurrences": 1
+    },
+    {
+      "day": 16,
+      "file": "stories/younghoon-13.json",
+      "before": "> Day16仅用已确认的短版练舞，不恢复冗长练习情节；舞步羊皮纸不是魔法相册线索。",
+      "after": null,
+      "occurrences": 1
+    },
+    {
+      "day": 21,
+      "file": "stories/younghoon-21.json",
+      "before": "不是说十五分钟吗？",
+      "after": "怎么记得这么清楚？",
+      "occurrences": 1
+    },
+    {
+      "day": 21,
+      "file": "stories/younghoon-21.json",
+      "before": "路上耽误了三分钟。",
+      "after": "本来想提前十五分钟，路上耽误了三分钟。",
+      "occurrences": 1
+    },
+    {
+      "day": 24,
+      "file": "stories/younghoon-21.json",
+      "before": "四楼空教室外",
+      "after": "三楼空教室外",
+      "occurrences": 2
+    },
+    {
+      "day": 14,
+      "file": "stories/younghoon-13.json",
+      "before": "\n> 重要：**明信片不进入魔法相册**。这封信只深化已发生的赠礼情节，不是新增线索弹窗。",
+      "after": "",
+      "occurrences": 1
+    },
+    {
+      "day": 26,
+      "file": "stories/younghoon-25.json",
+      "before": "昨天不是猜到一半了吗？",
+      "after": "昨天不是说想给你看个东西吗？",
+      "occurrences": 1
+    },
+    {
+      "day": 27,
+      "file": "stories/younghoon-25.json",
+      "before": "你不是说这里很久没人用了吗？",
+      "after": "这架望远镜很久没调整了吗？",
+      "occurrences": 1
+    },
+    {
+      "day": 27,
+      "file": "stories/younghoon-25.json",
+      "before": "你居然一直没告诉过我这里。",
+      "after": "你以前怎么一直没告诉过我这里？",
+      "occurrences": 1
+    },
+    {
+      "day": 27,
+      "file": "stories/younghoon-25.json",
+      "before": "现在不是带你来了？",
+      "after": "昨天不是带你来了吗？",
+      "occurrences": 1
+    },
+    {
+      "day": 28,
+      "file": "stories/younghoon-25.json",
+      "before": "你说我讲自己喜欢的东西时，会变得不一样。",
+      "after": "你说那些研究内容挺有意思的。",
+      "occurrences": 1
+    },
+    {
+      "day": 28,
+      "file": "stories/younghoon-25.json",
+      "before": "以前没有人这么说过。",
+      "after": "以前很少有人愿意听我讲这些。",
+      "occurrences": 1
+    },
+    {
+      "day": 28,
+      "file": "stories/younghoon-25.json",
+      "before": "我觉得很明显啊。",
+      "after": "本来就挺有意思的啊。",
+      "occurrences": 1
+    },
+    {
+      "day": 30,
+      "file": "stories/younghoon-25.json",
+      "before": "昨天你说不想再看那么厚的书。",
+      "after": "前天你说不想再看那么厚的书。",
+      "occurrences": 1
+    },
+    {
+      "day": 30,
+      "file": "stories/younghoon-25.json",
+      "before": "比昨天那些研究资料薄了很多。",
+      "after": "比前天那些研究资料薄了很多。",
+      "occurrences": 1
+    },
+    {
+      "day": 30,
+      "file": "stories/younghoon-25.json",
+      "before": "看来你把昨天说的话都记住了。",
+      "after": "看来你把前天说的话都记住了。",
+      "occurrences": 1
+    },
+    {
+      "day": 30,
+      "file": "stories/younghoon-25.json",
+      "before": "你忽然想起前天的旧观测室。",
+      "after": "你忽然想起前几天的旧观测室。",
+      "occurrences": 1
+    },
+    {
+      "day": 31,
+      "file": "stories/younghoon-25.json",
+      "before": "还有一张画着舞步的草稿。",
+      "after": "还有另一张画着舞步的草稿。",
+      "occurrences": 1
+    },
+    {
+      "day": 31,
+      "file": "stories/younghoon-25.json",
+      "before": "新年的最后一夜，他亲手将另一束槲寄生挂在了窗边。",
+      "after": "旧年的最后一夜，他亲手将另一束槲寄生挂在了窗边。",
+      "occurrences": 1
+    },
+    {
+      "day": 31,
+      "file": "stories/younghoon-endings.json",
+      "before": "之前的那张愿望卡，明年应该就能打开了。",
+      "after": "之前的那张愿望卡，到下一个圣诞节应该就能打开了。",
+      "occurrences": 1
+    },
+    {
+      "day": 31,
+      "file": "stories/younghoon-endings.json",
+      "before": "那张藏在圣诞树下的愿望卡，还要等到明年才能打开。",
+      "after": "那张藏在圣诞树下的愿望卡，还要等到下一个圣诞节才能打开。",
+      "occurrences": 1
+    }
+  ]
+}

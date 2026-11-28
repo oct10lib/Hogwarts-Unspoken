@@ -1,11 +1,12 @@
-import days from "../../stories/juyeon.json";
+import days from "../../stories/juyeon-expanded.json";
+import type { Progress } from "./JcodeScene";
 import endings from "../../stories/juyeon-endings.json";
 import { sharedRules } from "./sharedRules";
 import type { JcodeBeat, JcodeEndingKind, JcodeLine } from "./jcodeStory";
 
 export type JuyeonSource = { file: string; line: number };
 export type JuyeonLine = JcodeLine & { source?: JuyeonSource };
-export type JuyeonBeat = (JcodeBeat | { kind: "wager-result" }) & { channel: "scene" | "mail"; time: string; place: string; sources?: JuyeonSource[]; endingGate?: boolean };
+export type JuyeonBeat = (JcodeBeat | { kind: "wager-result" }) & { channel: "scene" | "mail"; time: string; place: string; id?: string; legacyBeat?: number; sources?: JuyeonSource[]; endingGate?: boolean };
 export type JuyeonDay = { day: number; title: string; schedule: string; time: string; place: string; beats: JuyeonBeat[]; ending?: { kind: JcodeEndingKind; title: string; text: string } };
 export const juyeonDays = days as JuyeonDay[];
 export const juyeonEndings = endings as Record<JcodeEndingKind, JuyeonDay & { ending: { kind: JcodeEndingKind; title: string; text: string } }>;
@@ -27,4 +28,26 @@ export function juyeonItinerary(day: number) {
 }
 export function juyeonName(text: string, player: string) {
   return text.replaceAll("{{playerName}}", player);
+}
+
+// Existing saves use numeric beat coordinates. Only migrate once, retaining every
+// earned point, completed day, popup acknowledgement and current line cursor.
+export function migrateJuyeonProgress(saved: Progress): Progress {
+  if (saved.juyeonExpansionVersion === 1) return saved;
+  const index = (day: number, oldBeat: number) => {
+    if (day === 31) return oldBeat;
+    const story = juyeonDays[day - 1];
+    if (!story?.beats.some(beat => beat.legacyBeat !== undefined)) return oldBeat;
+    if (oldBeat >= Math.max(...story.beats.map(beat => beat.legacyBeat ?? -1)) + 1) return story.beats.length;
+    const mapped = story.beats.findIndex(beat => beat.legacyBeat === oldBeat);
+    return mapped < 0 ? oldBeat : mapped;
+  };
+  return { ...saved, juyeonExpansionVersion: 1,
+    beat: index(saved.day, saved.beat),
+    choiceHistory: Object.fromEntries(Object.entries(saved.choiceHistory ?? {}).map(([key, option]) => {
+      const [day, beat] = key.split(":").map(Number);
+      return [`${day}:${index(day, beat)}`, option];
+    })),
+    mailBacklog: Object.fromEntries(Object.entries(saved.mailBacklog ?? {}).map(([day, mail]) => [day, { ...mail, beat: index(Number(day), mail.beat) }])),
+  };
 }

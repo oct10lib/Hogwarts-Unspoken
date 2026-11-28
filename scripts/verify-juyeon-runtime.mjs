@@ -1,11 +1,12 @@
 import {chromium} from 'playwright';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const days=JSON.parse(readFileSync('stories/juyeon.json','utf8'));
+const days=JSON.parse(readFileSync('stories/juyeon-expanded.json','utf8'));
 const endings=JSON.parse(readFileSync('stories/juyeon-endings.json','utf8'));
 const base=process.env.BASE_URL||'http://127.0.0.1:4181/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});
 const errors=[];
+async function testContext(options){const context=await browser.newContext(options);if(process.env.ONLINE_FETCH)await(await import("../work/trusted-online-fetch.mjs")).attach(context);return context;}
 async function open(page){await page.goto(base);await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();}
 async function drive(page, config){
  return page.evaluate(async config=>{
@@ -60,7 +61,7 @@ async function drive(page, config){
     const fixedReply=surface.querySelector('.scene-fixed-reply button');if(fixedReply){fixed++;click(fixedReply);continue;}
     const options=surface.querySelectorAll('.hogwarts-device-choices button');
     if(options.length){choices++;click(options[config.branch??0]);continue;}
-    const finish=surface.querySelector('.hogwarts-continue-day');if(finish){click(finish);continue;}
+    const finish=surface.querySelector('.hogwarts-continue-day');if(finish){click(finish);if(config.singleDay)return{done:true,clicks,fixed,choices,clues};continue;}
    }
    if(config.skipMail){
     const endDay=document.querySelector('.hogwarts-end-day:not([disabled])');
@@ -78,8 +79,8 @@ async function drive(page, config){
   throw Error('Could not finish '+JSON.stringify(config)+'\n'+document.body.innerText.slice(-1500));
  },config);
 }
-for(const mode of (process.env.PREVIEWS_ONLY?[]:process.env.CAMPAIGN?[process.env.CAMPAIGN]:['low','middle','high'])){
- const context=await browser.newContext({viewport:mode==='middle'?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+for(const mode of ((process.env.PREVIEWS_ONLY||process.env.DAY_PREVIEWS)?[]:process.env.CAMPAIGN?[process.env.CAMPAIGN]:['low','middle','high'])){
+ const context=await testContext({viewport:mode==='middle'?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  const run=`juyeon-campaign-${mode}`;const key=`hogwarts-juyeon-v1:${run}`;
  await page.goto(base);await page.evaluate(run=>localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'栀子',house:'slytherin',year:6,loveInterest:'juyeon',runId:run})),run);
@@ -117,8 +118,8 @@ for(const mode of (process.env.PREVIEWS_ONLY?[]:process.env.CAMPAIGN?[process.en
  }
  await context.close();
 }
-if(!process.env.CAMPAIGN)for(const kind of ['together','friends','unspoken'])for(const branch of [0,1]){
- const context=await browser.newContext({viewport:branch===0?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block'});const page=await context.newPage();
+if(!process.env.CAMPAIGN&&!process.env.DAY_PREVIEWS)for(const kind of ['together','friends','unspoken'])for(const branch of (process.env.PREVIEW_BRANCH?[Number(process.env.PREVIEW_BRANCH)]:[0,1])){
+ const context=await testContext({viewport:branch===0?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block'});const page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
  const formal=JSON.stringify({name:'栀子',house:'slytherin',year:6,loveInterest:'younghoon',runId:'formal-preserved'});
  const formalProgress=JSON.stringify({day:24,beat:3,cursor:{position:1},clues:['younghoon-6'],affinity:47,open:false});
@@ -143,5 +144,10 @@ if(!process.env.CAMPAIGN)for(const kind of ['together','friends','unspoken'])for
  assert.equal(await page.evaluate(()=>localStorage.getItem('hogwarts-younghoon-v1:formal-preserved')),formalProgress);
  assert.equal(await page.evaluate(()=>localStorage.getItem('hogwarts-juyeon-v1:formal-preserved')),formalProgress);
  console.log('PASS independent preview',kind,'branch',branch);await context.close();
+}
+if(process.env.DAY_PREVIEWS)for(const day of process.env.DAY_PREVIEWS.split(',').map(Number))for(const branch of (process.env.PREVIEW_BRANCH?[Number(process.env.PREVIEW_BRANCH)]:[0,1])){
+ const context=await testContext({viewport:branch?{width:1366,height:900}:{width:390,height:844},serviceWorkers:'block'});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'?preview=juyeon-day'+day);
+ const result=await drive(page,{day,branch,singleDay:true});assert.ok(result.done);console.log('PASS Juyeon day preview',day,branch,result);await context.close();
 }
 await browser.close();assert.deepEqual(errors,[]);
