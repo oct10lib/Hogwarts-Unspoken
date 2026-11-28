@@ -28,14 +28,16 @@ for(const day of [6,12,24]){
  await page.getByRole('button',{name:'关闭背景音乐'}).waitFor();
  await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('/music/')&&!a.paused&&a.currentTime>.2));
  const controlBox=await page.getByRole('button',{name:'关闭背景音乐'}).boundingBox(),menuBox=await page.locator('.hogwarts-player-menu').boundingBox();
- assert.ok(controlBox.x+controlBox.width<=menuBox.x-6,'music switch must sit beside player menu without overlap');assert.ok(Math.abs(controlBox.y-menuBox.y)<2);
+ assert.ok(menuBox.x+menuBox.width<=controlBox.x-6,'music icon must sit after the player menu without overlap');assert.ok(Math.abs(controlBox.y-menuBox.y)<2);
  await page.screenshot({path:`work/music-${day}-${process.env.MUSIC_DESKTOP?'desktop':'mobile'}.png`});
  await page.evaluate(()=>{window.__musicAudios.findLast(a=>a.src.includes('/music/')).currentTime=40;});
  await page.getByRole('button',{name:'结束这一天',exact:true}).click();
  await page.waitForFunction(day=>document.querySelector('.hogwarts-device-top')?.textContent.includes(`12月${day+1}日`),day);
  let state=await page.evaluate(()=>{const a=window.__musicAudios.findLast(a=>a.src.includes('/music/'));return{time:a.currentTime,paused:a.paused,count:window.__musicAudios.filter(a=>a.src.includes('/music/')).length};});
  assert.ok(state.time>=40);assert.equal(state.paused,false);assert.equal(state.count,1);
- await page.getByRole('button',{name:'关闭背景音乐'}).click();assert.equal(await page.evaluate(()=>window.__musicAudios.at(-1).paused),true);
+ assert.equal(await page.getByRole('button',{name:'关闭背景音乐'}).textContent(),'');
+ await page.getByRole('button',{name:'关闭背景音乐'}).click();
+ assert.ok(await page.getByRole('button',{name:'开启背景音乐'}).locator('path[d="M3 3l18 18"]').count()===2,'muted note must have a slash');assert.equal(await page.evaluate(()=>window.__musicAudios.at(-1).paused),true);
  await page.getByRole('button',{name:'开启背景音乐'}).click();
  await page.waitForFunction(()=>!window.__musicAudios.at(-1).paused);
  await page.waitForTimeout(1200);await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();

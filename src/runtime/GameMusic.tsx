@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GameMusicPlayer } from "./gameMusic";
 import "./GameMusic.css";
 const preference = "foundphone-music-enabled-v1";
@@ -7,14 +7,6 @@ export function useGameMusic({ day, runKey, preview = false }: { day: number; ru
   const [enabled, setEnabled] = useState(() => { try { return localStorage.getItem(preference) !== "false"; } catch { return true; } });
   const enabledRef = useRef(enabled);
   const [, redraw] = useState(0);
-  const [peerOffset, setPeerOffset] = useState(12);
-  useEffect(() => {
-    const menu = document.querySelector(".hogwarts-player-menu");
-    const align = () => { const rect = menu?.getBoundingClientRect(); setPeerOffset(rect?.width ? window.innerWidth - rect.left + 8 : 12); };
-    align(); const observer = new ResizeObserver(align); if (menu) observer.observe(menu);
-    window.addEventListener("resize", align);
-    return () => { observer.disconnect(); window.removeEventListener("resize", align); };
-  }, []);
   currentDay.current = day;
   useEffect(() => {
     const key = `foundphone-music-v1:${runKey}`;
@@ -32,8 +24,11 @@ export function useGameMusic({ day, runKey, preview = false }: { day: number; ru
   }, [runKey, preview]);
   useEffect(() => { player.current?.enterDay(day); }, [day]);
   if (!player.current?.active) return null;
-  return <button className="hogwarts-music-control" style={{ "--music-peer-offset": `${peerOffset}px` } as CSSProperties} type="button" aria-pressed={enabled} aria-label={enabled ? "关闭背景音乐" : "开启背景音乐"} title={player.current.track?.title} onClick={() => {
+  return <button className="hogwarts-music-control" type="button" aria-pressed={enabled} aria-label={enabled ? "关闭背景音乐" : "开启背景音乐"} title={player.current.track?.title} onClick={() => {
     const next = !enabled; enabledRef.current = next; setEnabled(next); player.current?.setEnabled(next);
     try { localStorage.setItem(preference, String(next)); } catch { /* Session setting still applies. */ }
-  }}>{enabled ? "♫ 音乐开" : "♫ 音乐关"}</button>;
+  }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 18V5l12-2v13" /><ellipse cx="6" cy="18" rx="3" ry="2.4" fill="currentColor" /><ellipse cx="18" cy="16" rx="3" ry="2.4" fill="currentColor" />
+    {!enabled && <><path d="M3 3l18 18" stroke="#1a2522" strokeWidth="4" /><path d="M3 3l18 18" /></>}
+  </svg></button>;
 }
