@@ -20,8 +20,10 @@ for(const branch of [0,1]){
  await page.waitForFunction(()=>document.querySelector('.younghoon-note-line-0')?.textContent.length>1);
  assert.equal(await page.locator('.younghoon-note-line-1').textContent(),'');
  await page.waitForFunction(()=>document.querySelector('.younghoon-note-line-1')?.textContent.length>0);
+ const replyStart=(await page.locator('.younghoon-note-line-1 span').first().boundingBox()).x;
  assert.equal(await page.locator('.younghoon-note-line-2').textContent(),'');
  await page.waitForFunction(()=>document.querySelector('.younghoon-paper-note')?.dataset.ready==='true');
+ assert.ok(Math.abs((await page.locator('.younghoon-note-line-1 span').first().boundingBox()).x-replyStart)<1,'right-hand handwriting must not slide left as letters appear');
  const values=await page.locator('.younghoon-note-line').allTextContents();assert.deepEqual(values,['你刚才那句话已经改了四遍','你一直在偷看我？','因为你每次改完都会叹气']);
  assert.ok(await page.evaluate(()=>document.fonts.check('26px "Younghoon Casual"','你刚才那句话已经改了四遍因为你每次改完都会叹气')&&document.fonts.check('26px "Younghoon Neat"','你一直在偷看我？')),'real handwriting fonts must load');
  const families=await page.locator('.younghoon-note-line').evaluateAll(lines=>lines.map(e=>getComputedStyle(e).fontFamily));assert.equal(families[0],families[2]);assert.notEqual(families[0],families[1]);
