@@ -1,3 +1,4 @@
+import { useGameMusic } from "./GameMusic";
 import { QSceneDialogue } from "./QSceneDialogue";
 import { QMatchExpansion, qConditionalLines } from "./QMatchExpansion";
 import { qExpanded, type QFlow } from "./qExpansion";
@@ -248,6 +249,7 @@ export function HogwartsDevice({ work: original, identity, contacts, onRestart, 
   const date = new Date((jcodeToday ? `2026-12-${String(jcodeToday.day).padStart(2, "0")}` : state.date || "2026-12-01") + "T12:00:00Z");
   const day = jcodeToday?.day ?? date.getUTCDate();
   const availableDateDays = sharedDateDays(day);
+  const musicControl = useGameMusic({ day, runKey: identityKey, preview: Boolean(previewDay) });
 
   const nextDay = state.choices.find(choice =>
     work.nodes.find(node => node.id === choice.target)?.actions.some(action =>
@@ -641,10 +643,11 @@ export function HogwartsDevice({ work: original, identity, contacts, onRestart, 
   if (finished && showEnding) {
     const character = contacts.find(contact => contact.id === selectedLeadId) ?? { id: "hyunjae", name: "李贤在" };
     const stats = relationship(character.id, state);
-    return <HogwartsEnding kind={ending.kind} text={ending.text} character={character}
-      affinity={previewEnding && !isQ ? { together: 100, friends: 80, unspoken: 79 }[previewEnding] : stats.affinity} jealousy={stats.jealousy} showFriendGift={!usesScript || isHyunjaeExpanded} onRestart={onRestart} onBack={() => { setActive("calendar"); setShowEnding(false); }} />;
+    return <>{musicControl}<HogwartsEnding kind={ending.kind} text={ending.text} character={character}
+      affinity={previewEnding && !isQ ? { together: 100, friends: 80, unspoken: 79 }[previewEnding] : stats.affinity} jealousy={stats.jealousy} showFriendGift={!usesScript || isHyunjaeExpanded} onRestart={onRestart} onBack={() => { setActive("calendar"); setShowEnding(false); }} /></>;
   }
   return <div className="hogwarts-device-stage">
+    {musicControl}
     <div className="hogwarts-device" aria-label="Hogwarts Unspoken" data-q-day-complete={isQ && nextDay && qReadDays.includes(day) && (day !== 12 || matchStep === "done") ? "true" : undefined}>
       <div className="hogwarts-device-top"><span>12月{day}日 {new Intl.DateTimeFormat("zh-CN", { weekday: "short", timeZone: "UTC" }).format(date)} <strong>D{day}/31</strong></span><span>{lessonTime ?? startTime}</span></div>
       <header className="hogwarts-device-header">
