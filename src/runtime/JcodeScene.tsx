@@ -1,3 +1,4 @@
+import { YounghoonPostcard } from "./YounghoonPostcard";
 import { YounghoonChristmasLetter } from "./YounghoonChristmasLetter";
 import { YounghoonPaperNote } from "./YounghoonPaperNote";
 import { migrateJuyeonProgress } from "./juyeonStory";
@@ -14,7 +15,7 @@ import { spendGalleons } from "./MagicalShops";
 import { jcodeDays, jcodeEndings, jcodeEndingFor, type JcodeEndingKind } from "./jcodeStory";
 
 type Cursor = { position: number; accepted?: boolean };
-export type Progress = { younghoonChristmasLetter?: { startedAt: number; done?: boolean }; younghoonPaperNote?: { startedAt: number; done?: boolean }; juyeonCatHat?: { startedAt: number; done?: boolean }; juyeonExpansionVersion?: 1; ericChristmasCard?: { startedAt: number; done?: boolean }; ericBirthdayCard?: { draft: string; opened?: boolean; submitted?: string; done?: boolean }; ericPaperStar?: { startedAt: number; done?: boolean }; juyeonEndingLetter?: { kind: JcodeEndingKind; startedAt: number; done?: boolean }; juyeonGreeting?: { startedAt: number; done?: boolean }; juyeonStarChart?: { startedAt: number; done?: boolean }; truthParchmentUntil?: number; starWishUntil?: number; starWishEntry?: { draft: string; submitted?: string; foldUntil?: number; done?: boolean }; day: number; beat: number; option?: number; cursor: Cursor; clues: string[]; affinity: number; team?: string; attended?: Record<string, boolean>; time?: string; open: boolean; done?: boolean; ending?: JcodeEndingKind; wishSubmitted?: boolean; choiceHistory?: Record<string, number>; mailHistory?: { day: number; time: string; lines: { speaker?: string; body: string; photo?: boolean }[] }[]; wagerStake?: number; wagerClaimed?: boolean; mailBacklog?: Record<number, { beat: number; option?: number; cursor: Cursor }> };
+export type Progress = { younghoonPostcard?: { startedAt?: number; done?: boolean }; younghoonChristmasLetter?: { startedAt: number; done?: boolean }; younghoonPaperNote?: { startedAt: number; done?: boolean }; juyeonCatHat?: { startedAt: number; done?: boolean }; juyeonExpansionVersion?: 1; ericChristmasCard?: { startedAt: number; done?: boolean }; ericBirthdayCard?: { draft: string; opened?: boolean; submitted?: string; done?: boolean }; ericPaperStar?: { startedAt: number; done?: boolean }; juyeonEndingLetter?: { kind: JcodeEndingKind; startedAt: number; done?: boolean }; juyeonGreeting?: { startedAt: number; done?: boolean }; juyeonStarChart?: { startedAt: number; done?: boolean }; truthParchmentUntil?: number; starWishUntil?: number; starWishEntry?: { draft: string; submitted?: string; foldUntil?: number; done?: boolean }; day: number; beat: number; option?: number; cursor: Cursor; clues: string[]; affinity: number; team?: string; attended?: Record<string, boolean>; time?: string; open: boolean; done?: boolean; ending?: JcodeEndingKind; wishSubmitted?: boolean; choiceHistory?: Record<string, number>; mailHistory?: { day: number; time: string; lines: { speaker?: string; body: string; photo?: boolean }[] }[]; wagerStake?: number; wagerClaimed?: boolean; mailBacklog?: Record<number, { beat: number; option?: number; cursor: Cursor }> };
 const first = (day: number): Progress => ({ day, beat: 0, cursor: { position: 0 }, clues: [], affinity: 0, open: false });
 
 export function useJcodeProgress(key: string, enabled: boolean, previewDay?: number, previewEnding?: JcodeEndingKind, younghoon = false, sunwoo = false, juyeon = false, eric = false, hyunjae = false, jacob = false) {
@@ -91,12 +92,14 @@ export function JcodeScene({ progress, update, identityKey, affinity, onFinish, 
     : beat?.kind === "choice" && progress.option !== undefined
       ? beat.options[progress.option].lines : [];
   const paperMoment = younghoon && day.day === 13 && beat?.kind === "lines" && lines[21]?.body === "几分钟后，金泳勋忽然把一张折好的小纸条推了过来。";
+  const postcardMoment = younghoon && day.day === 14 && beat?.kind === "lines" && lines[70]?.body === "你低头看去。";
+  const postcardOpen = postcardMoment && progress.younghoonPostcard && !progress.younghoonPostcard.done;
   const letterMoment = younghoon && day.day === 25 && beat?.kind === "lines" && lines[36]?.body === "上面是他熟悉而工整的字迹。";
   const letterOpen = letterMoment && progress.younghoonChristmasLetter && !progress.younghoonChristmasLetter.done;
   const paperOpen = paperMoment && progress.younghoonPaperNote && !progress.younghoonPaperNote.done;
   // Replace the contents of the original narration step, retaining saved cursor indices.
   // Once read in the paper, the three lines and their exchange never repeat in the prose.
-  const visibleLines = paperMoment ? progress.younghoonPaperNote?.done ? lines.filter((_, index) => index < 20 || index >= 33) : lines.filter((_, index) => index <= 23 || index >= 35) : letterMoment ? progress.younghoonChristmasLetter?.done ? lines.filter((_, index) => index < 35 || index >= 41) : lines.filter((_, index) => index <= 36 || index >= 42) : lines;
+  const visibleLines = paperMoment ? progress.younghoonPaperNote?.done ? lines.filter((_, index) => index < 20 || index >= 33) : lines.filter((_, index) => index <= 23 || index >= 35) : letterMoment ? progress.younghoonChristmasLetter?.done ? lines.filter((_, index) => index < 35 || index >= 41) : lines.filter((_, index) => index <= 36 || index >= 42) : postcardMoment ? progress.younghoonPostcard?.done ? lines.filter((_, index) => index < 67 || index >= 74) : lines.filter((_, index) => index <= 70 || index >= 75) : lines;
   const paperPosition = paperMoment ? 14 : -1;
   const dialogue = visibleLines.map((line, index) => line.speaker
     ? note(line.speaker === "你" ? player : line.speaker, line.body, line.speaker === "你", index)
@@ -120,12 +123,14 @@ export function JcodeScene({ progress, update, identityKey, affinity, onFinish, 
             option: index, cursor: { position: 0, accepted: true },
             affinity: progress.affinity + (option.affinity ?? 0),
           })}>{option.body}</button>)}
-        </div> : <SceneDialogue key={progress.beat} instantNarration={Boolean(paperMoment || letterMoment)} checkpoint={progress.cursor}
+        </div> : <SceneDialogue key={progress.beat} instantNarration={Boolean(paperMoment || letterMoment || postcardMoment)} checkpoint={progress.cursor}
           onCheckpoint={cursor => {
             if (paperMoment && !progress.younghoonPaperNote?.done && progress.cursor.position === paperPosition && cursor.position === paperPosition + 1)
               update({ younghoonPaperNote: { startedAt: progress.younghoonPaperNote?.startedAt ?? Date.now() } });
             else if (letterMoment && !progress.younghoonChristmasLetter?.done && progress.cursor.position === 30 && cursor.position === 31)
               update({ younghoonChristmasLetter: { startedAt: progress.younghoonChristmasLetter?.startedAt ?? Date.now() } });
+            else if (postcardMoment && !progress.younghoonPostcard?.done && progress.cursor.position === 48 && cursor.position === 49)
+              update({ younghoonPostcard: {} });
             else update(beat.kind === "ending" ? { cursor, ending } : { cursor });
           }} onComplete={() => next(beat.kind === "ending" ? { ending } : {})}>
           {younghoon && beat.kind === "ending" && note(player, younghoonEndings[ending].reply, true, -2)}
@@ -134,5 +139,5 @@ export function JcodeScene({ progress, update, identityKey, affinity, onFinish, 
           <button onClick={() => next()}>继续</button>
         </SceneDialogue>}
     </>}
-  </dialog>{paperOpen && progress.younghoonPaperNote && <YounghoonPaperNote startedAt={progress.younghoonPaperNote.startedAt} onContinue={() => update({ younghoonPaperNote: { ...progress.younghoonPaperNote!, done: true } })} />}{letterOpen && progress.younghoonChristmasLetter && <YounghoonChristmasLetter startedAt={progress.younghoonChristmasLetter.startedAt} onStart={startedAt => update({ younghoonChristmasLetter: { startedAt } })} onContinue={() => update({ younghoonChristmasLetter: { ...progress.younghoonChristmasLetter!, done: true } })} />}</>;
+  </dialog>{paperOpen && progress.younghoonPaperNote && <YounghoonPaperNote startedAt={progress.younghoonPaperNote.startedAt} onContinue={() => update({ younghoonPaperNote: { ...progress.younghoonPaperNote!, done: true } })} />}{letterOpen && progress.younghoonChristmasLetter && <YounghoonChristmasLetter startedAt={progress.younghoonChristmasLetter.startedAt} onStart={startedAt => update({ younghoonChristmasLetter: { startedAt } })} onContinue={() => update({ younghoonChristmasLetter: { ...progress.younghoonChristmasLetter!, done: true } })} />}{postcardOpen && progress.younghoonPostcard && <YounghoonPostcard startedAt={progress.younghoonPostcard.startedAt} onStart={startedAt => update({ younghoonPostcard: { startedAt } })} onContinue={() => update({ younghoonPostcard: { ...progress.younghoonPostcard!, done: true } })} />}</>;
 }

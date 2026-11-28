@@ -1,0 +1,18 @@
+.younghoon-postcard-modal{padding:0;border:0;background:transparent;width:min(83vw,420px);max-width:420px;max-height:94dvh;overflow:visible;outline:none}
+.younghoon-postcard-modal::backdrop{background:#e4e5e7f5;backdrop-filter:blur(5px)}
+.younghoon-postcard-stage{width:100%;aspect-ratio:3/4;max-height:85dvh;perspective:1300px;opacity:0}
+.younghoon-postcard-stage[data-ready=true]{opacity:1}
+.younghoon-postcard-turn{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(0)}
+.younghoon-postcard-front,.younghoon-postcard-back{position:absolute;inset:0;backface-visibility:hidden;box-shadow:0 14px 30px #45413a28,0 2px 5px #45413a15;border-radius:2px;overflow:hidden}
+.younghoon-postcard-front{background:#0d1f33}
+.younghoon-postcard-front img{display:block;width:100%;height:100%;object-fit:cover}
+.younghoon-postcard-back{transform:rotateY(180deg);background-color:#f3eee3;background-image:repeating-linear-gradient(91deg,#a38c6f06 0 1px,transparent 1px 4px),radial-gradient(ellipse at 15% 20%,#bba78a0a,transparent 55%);}
+.younghoon-postcard-words{position:absolute;left:8%;top:29%;width:84%;height:auto;overflow:visible}
+.younghoon-postcard-signature{position:absolute;right:10%;bottom:13%;width:43%;height:auto;overflow:visible;transform:rotate(-5deg)}
+.younghoon-postcard-pen{stroke-dasharray:1;stroke-dashoffset:1}
+.younghoon-postcard-stage[data-ready=true] .younghoon-postcard-turn{animation:younghoon-postcard-flip 1.15s cubic-bezier(.4,.05,.2,1) calc(1500ms - var(--postcard-elapsed)) both}
+.younghoon-postcard-stage[data-ready=true] .younghoon-postcard-pen{animation:younghoon-postcard-ink var(--pen-duration) linear calc(var(--pen-delay) - var(--postcard-elapsed)) both}
+@keyframes younghoon-postcard-flip{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes younghoon-postcard-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-height:640px){.younghoon-postcard-modal{width:min(75vw,60dvh)}}
+@media(prefers-reduced-motion:reduce){.younghoon-postcard-stage[data-ready=true] .younghoon-postcard-turn{animation-duration:.01ms}}

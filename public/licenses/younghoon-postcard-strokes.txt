@@ -1,0 +1,6 @@
+Younghoon postcard: stroke outlines and stroke medians for 给今天陪我寄信的人.
+Source: hanzi-writer-data 2.0.1 / Make Me A Hanzi, Arphic Technology fonts.
+https://github.com/chanind/hanzi-writer-data
+Selected and bundled as JSON for offline vector stroke animation.
+License: ARPHICPL.txt (Arphic Public License). Copyright Arphic Technology Co., Ltd.
+English younghong signature: original SVG pen paths created for this UI.

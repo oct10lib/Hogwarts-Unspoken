@@ -1,0 +1,43 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4182/';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true}),errors=[];
+for(const mobile of [true,false]){
+ const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},serviceWorkers:'block'});
+ if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(context);
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const run='young-postcard-'+mobile,key='hogwarts-younghoon-v1:'+run;
+ await page.goto(base);await page.evaluate(({run,key})=>{
+ localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'林星',house:'ravenclaw',year:7,loveInterest:'younghoon',runId:run}));
+ localStorage.setItem(key,JSON.stringify({day:14,beat:2,cursor:{position:48},clues:[],affinity:55,open:true}));
+ },{run,key});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.getByText('你低头看去。',{exact:true}).waitFor();
+ assert.equal(await page.locator('.scene-dialogue').getByText('给今天陪我寄信的人。',{exact:true}).count(),0);
+ await page.locator('.scene-current-step button').click();
+ const popup=page.locator('.younghoon-postcard-modal');await popup.waitFor();
+ await page.waitForFunction(()=>document.querySelector('.younghoon-postcard-stage')?.dataset.ready==='true');
+ assert.ok(await popup.locator('img').evaluate(el=>el.complete&&el.naturalWidth>1000));
+ const card=await popup.locator('.younghoon-postcard-stage').boundingBox();assert.ok(Math.abs(card.width/card.height-.75)<.01);
+ await page.waitForTimeout(850);
+ assert.ok(await popup.locator('.younghoon-postcard-turn').evaluate(el=>getComputedStyle(el).transform==='matrix(1, 0, 0, 1, 0, 0)'||getComputedStyle(el).transform==='matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)'));
+ await page.screenshot({path:`work/younghoon-postcard-front-${mobile}.png`});
+ assert.ok(await popup.locator('.younghoon-postcard-pen').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset)>.9));
+ await page.waitForTimeout(3200);
+ const ink=await popup.locator('.younghoon-postcard-words .younghoon-postcard-pen').evaluateAll(els=>els.map(el=>parseFloat(getComputedStyle(el).strokeDashoffset)));
+ assert.ok(ink.some(x=>x===0)&&ink.some(x=>x>.9),'strokes must draw in sequence instead of text typing');
+ assert.equal(await popup.getByRole('img',{name:'给今天陪我寄信的人',exact:true}).count(),1);
+ assert.equal(await popup.getByRole('img',{name:'younghong',exact:true}).count(),1);
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await popup.waitFor();
+ await page.waitForFunction(()=>{const els=[...document.querySelectorAll('.younghoon-postcard-signature path')];return els.length===9&&els.every(el=>parseFloat(getComputedStyle(el).strokeDashoffset)<.001);});
+ await page.screenshot({path:`work/younghoon-postcard-back-${mobile}.png`});
+ await page.getByText('你忍不住笑了。',{exact:true}).waitFor({timeout:20000});
+ assert.equal(await popup.count(),0,'animation returns automatically');
+ assert.equal(await page.locator('.scene-dialogue').getByText('Younghoon.',{exact:true}).count(),0);
+ await page.locator('.scene-current-step button').click();
+ await page.locator('.scene-fixed-reply').getByRole('button',{name:'就写这个？',exact:true}).waitFor();
+ const save=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);assert.equal(save.affinity,55);assert.equal(save.younghoonPostcard.done,true);assert.equal(save.cursor.position,49);
+ console.log('PASS',mobile?'mobile':'desktop','original image, 1.5s front, flip, real strokes, exact signature, reload, auto return and fixed reply');await context.close();
+}
+await browser.close();assert.deepEqual(errors,[]);
