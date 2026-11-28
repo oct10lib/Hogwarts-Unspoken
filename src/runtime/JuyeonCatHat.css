@@ -1,0 +1,10 @@
+.juyeon-cat-hat{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;outline:none;z-index:1500;cursor:default}
+.juyeon-cat-hat::backdrop{background:rgba(20,22,27,.56);backdrop-filter:blur(3px)}
+.juyeon-cat-hat[data-ready=true]{cursor:pointer}
+.juyeon-cat-hat svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(84vw,450px);height:auto;overflow:visible}
+.cat-hat-fold{transform-box:fill-box;transform-origin:center bottom;animation:cat-hat-unfold 800ms cubic-bezier(.2,.6,.3,1) both}
+.cat-hat-ear{transform-box:fill-box;transform-origin:center bottom;animation:cat-hat-ear-in 850ms ease-in-out 2 both;--ear-angle:8deg}
+.cat-hat-ear-right{--ear-angle:-8deg}
+@keyframes cat-hat-unfold{from{opacity:0;transform:translateY(14px) scaleY(.76)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@keyframes cat-hat-ear-in{0%,100%{transform:rotate(0)}45%{transform:rotate(var(--ear-angle))}76%{transform:rotate(calc(var(--ear-angle) * -.22))}}
+@media(prefers-reduced-motion:reduce){.cat-hat-fold{animation-duration:1ms}.cat-hat-ear{--ear-angle:3deg}.cat-hat-ear-right{--ear-angle:-3deg}}

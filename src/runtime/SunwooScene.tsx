@@ -1,3 +1,4 @@
+import { JuyeonCatHat } from "./JuyeonCatHat";
 import { EricChristmasCard, ericChristmasLeadIn } from "./EricChristmasCard";
 import { EricBirthdayCard, ericBirthdayMoment } from "./EricBirthdayCard";
 import { EricPaperStar, ERIC_STAR_DURATION, isEricPaperStarMoment, ericPaperStarLines } from "./EricPaperStar";
@@ -41,6 +42,9 @@ export function SunwooScene({route = "sunwoo", progress, update, identityKey, sc
   const lines: SunwooLine[] = beat?.kind === "lines" ? beat.lines
     : beat?.kind === "choice" && progress.option !== undefined ? beat.options[progress.option].lines
     : beat?.kind === "team" ? beat.options[progress.team === "斯莱特林" ? 1 : 0] : [];
+  const catHatBranch = route === "juyeon" && progress.day === 25 && beat?.kind === "choice" && progress.option !== undefined
+    && beat.options[0]?.body === "你戴上试试！" && beat.options[1]?.body === "这个可以送给Roger。";
+  const catHatOpen = catHatBranch && progress.juyeonCatHat && !progress.juyeonCatHat.done;
   const christmasLeadIn = route === "eric" && progress.day === 24 ? ericChristmasLeadIn(lines) : undefined;
   const christmasOpen = christmasLeadIn && progress.ericChristmasCard && !progress.ericChristmasCard.done;
   const birthday = route === "eric" && progress.day === 22 ? ericBirthdayMoment(lines) : undefined;
@@ -175,6 +179,7 @@ export function SunwooScene({route = "sunwoo", progress, update, identityKey, sc
   };
   const completeLines = () => {
     if (christmasLeadIn && !progress.ericChristmasCard?.done) update({ ericChristmasCard: { startedAt: Date.now() } });
+    else if (catHatBranch && !progress.juyeonCatHat?.done) update({ juyeonCatHat: { startedAt: progress.juyeonCatHat?.startedAt ?? Date.now() } });
     else next();
   };
   if ((beat?.channel === "mail" || reviewing) && !mailOpen) return <button className="hogwarts-activity" onClick={onMail}>打开猫头鹰信箱</button>;
@@ -215,7 +220,7 @@ export function SunwooScene({route = "sunwoo", progress, update, identityKey, sc
   const scene = (beat?.channel === "mail" || reviewing) && mailOpen && !clue ? <section className={route === "juyeon" ? "sunwoo-mail-scene juyeon-mail-scene" : route === "eric" ? "sunwoo-mail-scene eric-mail-scene" : "sunwoo-mail-scene"} aria-labelledby={sceneId}>{hostedContent}</section>
     : <dialog ref={node => { if(node && !node.open) node.showModal(); }} onCancel={event=>event.preventDefault()}
       className={`hogwarts-scene${clue ? " hogwarts-clue" : ""}`} aria-labelledby={sceneId}>{hostedContent}</dialog>;
-  return <>{scene}{christmasOpen && progress.ericChristmasCard && <EricChristmasCard player={player} startedAt={progress.ericChristmasCard.startedAt}
+  return <>{scene}{catHatOpen && progress.juyeonCatHat && <JuyeonCatHat startedAt={progress.juyeonCatHat.startedAt} onContinue={() => next({ juyeonCatHat: { ...progress.juyeonCatHat!, done: true } })} />}{christmasOpen && progress.ericChristmasCard && <EricChristmasCard player={player} startedAt={progress.ericChristmasCard.startedAt}
     onContinue={() => next({ ericChristmasCard: { ...progress.ericChristmasCard!, done: true } })} />}{birthdayOpen && <EricBirthdayCard entry={birthdayEntry ?? { draft: "" }}
     onDraft={draft => { if (birthdayEntry?.submitted === undefined) update({ ericBirthdayCard: { ...birthdayEntry, draft } }); }}
     onSubmit={() => { if (birthdayEntry?.submitted === undefined && birthdayEntry?.draft.trim()) update({ ericBirthdayCard: { ...birthdayEntry, submitted: birthdayEntry.draft } }); }}

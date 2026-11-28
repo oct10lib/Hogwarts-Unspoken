@@ -32,6 +32,8 @@ async function drive(page, config){
     continue;
    }
    if(document.querySelector('.star-wish-paper,.truth-parchment'))continue;
+   const catHat=document.querySelector('.juyeon-cat-hat');
+   if(catHat){if(catHat.dataset.ready==='true')catHat.click();continue;}
    const letter=document.querySelector('.juyeon-ending-letter');
    if(letter){if(letter.dataset.readable==='true')letter.click();continue;}
    const greeting=document.querySelector('.juyeon-greeting-modal');
