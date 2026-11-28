@@ -1,0 +1,40 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4182/';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+const errors=[];
+for(const mobile of [true,false]){
+ const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},serviceWorkers:'block'});
+ if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(context);
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+ const run='young-letter-'+mobile,key='hogwarts-younghoon-v1:'+run;
+ await page.goto(base);await page.evaluate(({run,key})=>{
+ localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'林星',house:'ravenclaw',year:7,loveInterest:'younghoon',runId:run}));
+ localStorage.setItem(key,JSON.stringify({day:25,beat:3,cursor:{position:30},clues:[],affinity:55,open:true}));
+ },{run,key});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.getByText('上面是他熟悉而工整的字迹。',{exact:true}).waitFor();
+ assert.equal(await page.locator('.scene-dialogue').getByText('圣诞快乐。',{exact:true}).count(),0);
+ await page.locator('.scene-current-step button').click();
+ const letter=page.locator('.younghoon-christmas-letter');await letter.waitFor();
+ await letter.click({position:{x:10,y:10}});assert.equal(await letter.count(),1,'early click cannot skip ink');
+ await page.waitForFunction(()=>document.querySelector('.younghoon-christmas-letter h2')?.dataset.visible==='true');
+ assert.equal(await letter.locator('.jacob-letter-signature').getAttribute('data-visible'),null);
+ await page.waitForFunction(()=>document.querySelector('.younghoon-christmas-letter')?.dataset.written==='true');
+ assert.deepEqual(await letter.locator('article > *').allTextContents(),['圣诞快乐！','谢谢你陪我度过今年冬天里这么多特别的日子','希望接下来的日子也有许多值得一起记住的事情','Younghoon']);
+ assert.equal(await letter.locator('.jacob-letter-front').textContent(),'Merry Christmas from Younghoon');
+ assert.ok(await page.evaluate(()=>document.fonts.check('20px "Jacob Christmas Hand"','圣诞快乐！谢谢你陪我度过今年冬天里这么多特别的日子希望接下来的日子也有许多值得一起记住的事情')));
+ await page.screenshot({path:`work/younghoon-christmas-${mobile}.png`});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.waitForFunction(()=>document.querySelector('.younghoon-christmas-letter')?.dataset.written==='true');
+ await page.locator('.younghoon-christmas-letter').click({position:{x:8,y:8}});
+ await page.getByText('你看着卡片，忽然没有立刻说话。',{exact:true}).waitFor();
+ assert.equal(await page.locator('.scene-dialogue').getByText('谢谢你陪我度过今年冬天里这么多特别的日子。',{exact:true}).count(),0);
+ await page.locator('.scene-current-step button').click();
+ await page.locator('.scene-current-step').getByText('怎么了？',{exact:true}).waitFor();
+ const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+ assert.equal(saved.affinity,55);assert.equal(saved.younghoonChristmasLetter.done,true);assert.equal(saved.cursor.position,31);
+ console.log('PASS',mobile?'mobile':'desktop','ordered letter, one greeting, no prose duplicate, refresh, correct return and score');
+ await context.close();
+}
+await browser.close();assert.deepEqual(errors,[]);

@@ -15,6 +15,8 @@ for(const day of days) for(const branch of [0,1]){
    await new Promise(r=>setTimeout(r,0));
    const text=document.body.innerText;
    if(text.includes('> 重要：')||text.includes('> Day16'))throw Error('authoring instruction leaked');
+   const letter=document.querySelector('.younghoon-christmas-letter');
+   if(letter){if(letter.dataset.written==='true')letter.querySelector('.jacob-letter-stage').click();continue;}
    const paper=document.querySelector('.younghoon-paper-note');
    if(paper){if(paper.dataset.ready==='true')paper.click();continue;}
    const wish=document.querySelector('.younghoon-wish');
