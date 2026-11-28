@@ -1,6 +1,6 @@
-Younghoon postcard: stroke outlines and stroke medians for 给今天陪我寄信的人.
-Source: hanzi-writer-data 2.0.1 / Make Me A Hanzi, Arphic Technology fonts.
-https://github.com/chanind/hanzi-writer-data
-Selected and bundled as JSON for offline vector stroke animation.
-License: ARPHICPL.txt (Arphic Public License). Copyright Arphic Technology Co., Ltd.
+Younghoon postcard cursive Chinese outlines: Zhi Mang Xing Regular.
+Copyright The Zhi Mang Xing Project Authors. SIL Open Font License 1.1.
+Source: https://github.com/google/fonts/tree/main/ofl/zhimangxing
+License: ../fonts/ZhiMangXing-OFL.txt
+Original outlines subset to nine characters; pen trajectories derived from glyph skeletons for continuous vector handwriting.
 English younghong signature: original SVG pen paths created for this UI.

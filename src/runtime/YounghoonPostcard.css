@@ -8,9 +8,9 @@
 .younghoon-postcard-front img{display:block;width:100%;height:100%;object-fit:cover}
 .younghoon-postcard-back{transform:rotateY(180deg);background-color:#f3eee3;background-image:repeating-linear-gradient(91deg,#a38c6f06 0 1px,transparent 1px 4px),radial-gradient(ellipse at 15% 20%,#bba78a0a,transparent 55%);}
 .younghoon-postcard-words{position:absolute;left:8%;top:29%;width:84%;height:auto;overflow:visible}
-.younghoon-postcard-signature{position:absolute;right:10%;bottom:13%;width:43%;height:auto;overflow:visible;transform:rotate(-5deg)}
+.younghoon-postcard-signature{position:absolute;right:10%;bottom:13%;width:56%;height:auto;overflow:visible;transform:rotate(-5deg)}
 .younghoon-postcard-pen{stroke-dasharray:1;stroke-dashoffset:1}
-.younghoon-postcard-stage[data-ready=true] .younghoon-postcard-turn{animation:younghoon-postcard-flip 1.15s cubic-bezier(.4,.05,.2,1) calc(1500ms - var(--postcard-elapsed)) both}
+.younghoon-postcard-stage[data-ready=true] .younghoon-postcard-turn{animation:younghoon-postcard-flip 1.15s cubic-bezier(.4,.05,.2,1) calc(2000ms - var(--postcard-elapsed)) both}
 .younghoon-postcard-stage[data-ready=true] .younghoon-postcard-pen{animation:younghoon-postcard-ink var(--pen-duration) linear calc(var(--pen-delay) - var(--postcard-elapsed)) both}
 @keyframes younghoon-postcard-flip{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 @keyframes younghoon-postcard-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

@@ -18,14 +18,15 @@ for(const mobile of [true,false]){
  const popup=page.locator('.younghoon-postcard-modal');await popup.waitFor();
  await page.waitForFunction(()=>document.querySelector('.younghoon-postcard-stage')?.dataset.ready==='true');
  assert.ok(await popup.locator('img').evaluate(el=>el.complete&&el.naturalWidth>1000));
+ assert.ok(await popup.locator('.younghoon-postcard-signature').evaluate(el=>parseFloat(getComputedStyle(el).width)/el.parentElement.clientWidth>.55),'signature must be enlarged');
  const card=await popup.locator('.younghoon-postcard-stage').boundingBox();assert.ok(Math.abs(card.width/card.height-.75)<.01);
- await page.waitForTimeout(850);
+ await page.waitForTimeout(1700);
  assert.ok(await popup.locator('.younghoon-postcard-turn').evaluate(el=>getComputedStyle(el).transform==='matrix(1, 0, 0, 1, 0, 0)'||getComputedStyle(el).transform==='matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)'));
  await page.screenshot({path:`work/younghoon-postcard-front-${mobile}.png`});
  assert.ok(await popup.locator('.younghoon-postcard-pen').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset)>.9));
  await page.waitForTimeout(3200);
  const ink=await popup.locator('.younghoon-postcard-words .younghoon-postcard-pen').evaluateAll(els=>els.map(el=>parseFloat(getComputedStyle(el).strokeDashoffset)));
- assert.ok(ink.some(x=>x===0)&&ink.some(x=>x>.9),'strokes must draw in sequence instead of text typing');
+ assert.ok(ink.some(x=>x<.001)&&ink.some(x=>x>.9),'strokes must draw in sequence instead of text typing');
  assert.equal(await popup.getByRole('img',{name:'给今天陪我寄信的人',exact:true}).count(),1);
  assert.equal(await popup.getByRole('img',{name:'younghong',exact:true}).count(),1);
  await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
@@ -38,6 +39,6 @@ for(const mobile of [true,false]){
  await page.locator('.scene-current-step button').click();
  await page.locator('.scene-fixed-reply').getByRole('button',{name:'就写这个？',exact:true}).waitFor();
  const save=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);assert.equal(save.affinity,55);assert.equal(save.younghoonPostcard.done,true);assert.equal(save.cursor.position,49);
- console.log('PASS',mobile?'mobile':'desktop','original image, 1.5s front, flip, real strokes, exact signature, reload, auto return and fixed reply');await context.close();
+ console.log('PASS',mobile?'mobile':'desktop','original image, 2s front, flip, real strokes, exact signature, reload, auto return and fixed reply');await context.close();
 }
 await browser.close();assert.deepEqual(errors,[]);

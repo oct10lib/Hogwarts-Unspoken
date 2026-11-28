@@ -3,8 +3,8 @@ import strokes from "./younghoonPostcardStrokes.json";
 import "./YounghoonPostcard.css";
 const phrase = "给今天陪我寄信的人";
 const characters = Array.from(phrase).map(letter => strokes[letter as keyof typeof strokes]);
-const strokeTime = 105;
-const writingStart = 2900;
+const strokeTime = 6500 / characters.reduce((sum, character) => sum + character.strokes.length, 0);
+const writingStart = 3400;
 const strokeCount = characters.reduce((sum, character) => sum + character.strokes.length, 0);
 const signatureStart = writingStart + strokeCount * strokeTime + 650;
 export const YOUNGHOON_POSTCARD_FINISH = signatureStart + 2900 + 1700;
@@ -55,7 +55,7 @@ export function YounghoonPostcard({ startedAt, onStart, onContinue }: {
                 const path = points.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
                 const mask = `${id}-${index}-${n}`;
                 return <g key={n}>
-                  <defs><mask id={mask} maskUnits="userSpaceOnUse" x="-100" y="-150" width="1224" height="1224"><path className="younghoon-postcard-pen" d={path} pathLength="1" fill="none" stroke="white" strokeWidth="150" strokeLinecap="round" strokeLinejoin="round" style={{ "--pen-delay": `${delay}ms`, "--pen-duration": `${strokeTime}ms` } as CSSProperties} /></mask></defs>
+                  <defs><mask id={mask} maskUnits="userSpaceOnUse" x="-100" y="-150" width="1224" height="1224"><path className="younghoon-postcard-pen" d={path} pathLength="1" fill="none" stroke="white" strokeWidth="90" strokeLinecap="round" strokeLinejoin="round" style={{ "--pen-delay": `${delay}ms`, "--pen-duration": `${strokeTime}ms` } as CSSProperties} /></mask></defs>
                   <path d={outline} fill="#3e3c39" mask={`url(#${mask})`} />
                 </g>;
               })}
