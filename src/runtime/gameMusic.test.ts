@@ -59,3 +59,15 @@ test("all three supplied tracks stay in date order without cutting off unfinishe
  audio.paused=true; audio.dispatchEvent(new Event("ended")); expect(audio.src).toContain("dec24-waltz.m4a");
  audio.dispatchEvent(new Event("ended")); expect(player.active).toBe(false);
 });
+test("31st music is stopped at the curtain boundary and cannot leak into the next scene", () => {
+ const {audio,player,saved}=setup();player.enterDay(31);audio.currentTime=73;
+ expect(audio.src).toContain("dec31-finale.m4a");expect(player.active).toBe(true);
+ player.stopForCurtain();expect(audio.paused).toBe(true);expect(player.active).toBe(false);
+ player.enterDay(31);expect(audio.paused).toBe(true);
+ const restored=setup(saved()!);restored.player.enterDay(31);expect(restored.audio.plays).toBe(0);
+});
+test("advancing beyond December 31 clears any remaining queued songs", () => {
+ const {audio,player,saved}=setup();player.enterDay(24);player.enterDay(31);player.enterDay(32);
+ expect(audio.paused).toBe(true);expect(JSON.parse(saved()!).pending).toEqual([]);
+ audio.dispatchEvent(new Event("ended"));expect(player.active).toBe(false);
+});

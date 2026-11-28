@@ -9,15 +9,15 @@ await context.addInitScript(()=>{
  window.Audio=function(...args){const audio=new AudioOriginal(...args);window.__musicAudios.push(audio);return audio;};window.Audio.prototype=AudioOriginal.prototype;
 });
 const errors=[];const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-for(const route of (process.env.MUSIC_CROSS_ONLY?[]:['hyunjae','jcode','q','younghoon','sunwoo','juyeon','eric']))for(const day of [6,12,24]){
+for(const route of ((process.env.MUSIC_CROSS_ONLY||process.env.MUSIC_FINALE_ONLY)?[]:['hyunjae','jcode','q','younghoon','sunwoo','juyeon','eric']))for(const day of [6,12,24,31]){
  await page.goto(`${base}?preview=${route}-day${day}`);await page.locator('.hogwarts-device').waitFor();
  await page.mouse.click(190,420);
  await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('/music/')&&!a.paused&&a.currentTime>.15));
  const result=await page.evaluate(()=>{const a=window.__musicAudios.findLast(a=>a.src.includes('/music/'));return{src:a.src,duration:a.duration,loop:a.loop,error:a.error?.message};});
- assert.ok(result.src.includes(day===6?'dec06-first-snow.m4a':day===12?'dec12-nimbus2000.m4a':'dec24-waltz.m4a'));assert.ok(result.duration>40);assert.equal(result.loop,false);assert.equal(result.error,undefined);
+ assert.ok(result.src.includes(day===6?'dec06-first-snow.m4a':day===12?'dec12-nimbus2000.m4a':day===24?'dec24-waltz.m4a':'dec31-finale.m4a'));assert.ok(result.duration>40);assert.equal(result.loop,false);assert.equal(result.error,undefined);
  assert.equal(await page.locator('.hogwarts-dock button').count(),4);console.log('PASS real audio',route,day,result.duration);
 }
-for(const day of [6,12,24]){
+for(const day of (process.env.MUSIC_FINALE_ONLY?[]:[6,12,24])){
  const run=`music-cross-day-${day}`,key=`hogwarts-younghoon-v1:${run}`;
  await page.goto(base);await page.evaluate(({run,key,day})=>{
   localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'林星',house:'ravenclaw',year:7,loveInterest:'younghoon',runId:run}));
@@ -47,4 +47,24 @@ for(const day of [6,12,24]){
  assert.equal(await page.getByRole('button',{name:'关闭背景音乐'}).count(),0);
  const score=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).affinity,key);assert.equal(score,55);
  console.log('PASS cross-day continuation, mute, refresh restore, natural end, unchanged score',day);}
+{
+ const run='music-finale-boundary',key=`hogwarts-younghoon-v1:${run}`;
+ await page.goto(base);await page.evaluate(({run,key})=>{
+  localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'林星',house:'ravenclaw',year:7,loveInterest:'younghoon',runId:run}));
+  localStorage.setItem(key,JSON.stringify({day:31,beat:100,cursor:{position:0},clues:[],affinity:110,done:true,open:false,ending:'together'}));
+  localStorage.removeItem(`foundphone-music-v1:${run}`);localStorage.removeItem('foundphone-music-enabled-v1');
+ },{run,key});
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.getByRole('main',{name:'31天结算'}).waitFor();await page.mouse.click(190,420);
+ await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('dec31-finale.m4a')&&!a.paused&&a.currentTime>.15));
+ await page.getByRole('button',{name:'返回',exact:true}).click();await page.getByRole('button',{name:'查看结局',exact:true}).click();
+ await page.getByRole('main',{name:'31天结算'}).waitFor();
+ assert.equal(await page.evaluate(()=>window.__musicAudios.filter(a=>a.src.includes('/music/')).length),1,'reading ending must preserve the same audio');
+ await page.evaluate(()=>window.dispatchEvent(new Event('foundphone:curtain-start')));
+ assert.ok(await page.evaluate(()=>window.__musicAudios.findLast(a=>a.src.includes('/music/')).paused));
+ await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+ await page.getByRole('main',{name:'31天结算'}).waitFor();
+ assert.equal(await page.evaluate(()=>window.__musicAudios.filter(a=>a.src.includes('/music/')).length),0,'curtain transition must stay stopped after refresh');
+ console.log('PASS finale music plays on ending page; curtain transition stops without adding a Continue button');
+}
 await browser.close();assert.deepEqual(errors,[]);

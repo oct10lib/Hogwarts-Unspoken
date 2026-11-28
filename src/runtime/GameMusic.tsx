@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GameMusicPlayer } from "./gameMusic";
+import { curtainMusicEvent, GameMusicPlayer } from "./gameMusic";
 import "./GameMusic.css";
 const preference = "foundphone-music-enabled-v1";
 export function useGameMusic({ day, runKey, preview = false }: { day: number; runKey: string; preview?: boolean }) {
@@ -17,8 +17,10 @@ export function useGameMusic({ day, runKey, preview = false }: { day: number; ru
     // Browsers may require an explicit gesture; failure never blocks the story.
     document.addEventListener("pointerdown", music.tryPlay, true);
     document.addEventListener("keydown", music.tryPlay, true);
+    window.addEventListener(curtainMusicEvent, music.stopForCurtain);
     return () => {
       document.removeEventListener("pointerdown", music.tryPlay, true); document.removeEventListener("keydown", music.tryPlay, true);
+      window.removeEventListener(curtainMusicEvent, music.stopForCurtain);
       music.dispose(); player.current = null;
     };
   }, [runKey, preview]);

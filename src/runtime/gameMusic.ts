@@ -2,6 +2,7 @@ export const gameMusicTracks = [
   { day: 6, id: "first-snow", title: "初雪", file: "dec06-first-snow.m4a" },
   { day: 12, id: "nimbus2000", title: "光轮2000", file: "dec12-nimbus2000.m4a" },
   { day: 24, id: "waltz", title: "圆舞曲", file: "dec24-waltz.m4a" },
+  { day: 31, id: "finale", title: "跨年", file: "dec31-finale.m4a" },
 ] as const;
 type SavedMusic = { triggered: number[]; track?: string; position: number; finished: boolean; pending?: string[] };
 export type MusicAudio = Pick<HTMLAudioElement, "src" | "currentTime" | "volume" | "loop" | "paused" | "duration" | "preload" | "play" | "pause" | "load" | "addEventListener" | "removeEventListener">;
@@ -44,6 +45,7 @@ export class GameMusicPlayer {
     this.audio.src = `${this.base}music/${this.track.file}`; this.audio.load(); this.tryPlay();
   }
   enterDay(day: number) {
+    if (day > 31) { this.stopForCurtain(); return; }
     const track = gameMusicTracks.find(track => track.day === day);
     if (track && !this.state.triggered.includes(day)) {
       const triggered = [...this.state.triggered, day];
@@ -60,6 +62,11 @@ export class GameMusicPlayer {
     if (this.disposed || !this.enabled || !this.active || !this.audio.paused) return;
     void this.audio.play().catch(() => { /* Retry synchronously on the next user gesture. */ });
   };
+  stopForCurtain = () => {
+    this.audio.pause();
+    this.state = { ...this.state, finished: true, pending: [], position: this.audio.currentTime };
+    this.save(); this.changed();
+  };
   setEnabled(enabled: boolean) { this.enabled = enabled; if (enabled) this.tryPlay(); else this.audio.pause(); }
   dispose() {
     this.disposed = true;
@@ -71,3 +78,7 @@ export class GameMusicPlayer {
     this.audio.src = ""; this.audio.load();
   }
 }
+
+// Call this from the future ending-page Continue action, before starting curtain music.
+export const curtainMusicEvent = "foundphone:curtain-start";
+export function stopMusicForCurtain() { window.dispatchEvent(new Event(curtainMusicEvent)); }
