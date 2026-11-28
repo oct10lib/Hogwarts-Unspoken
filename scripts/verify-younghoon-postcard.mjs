@@ -21,11 +21,14 @@ for(const mobile of [true,false]){
  assert.ok(await popup.locator('.younghoon-postcard-signature').evaluate(el=>parseFloat(getComputedStyle(el).width)/el.parentElement.clientWidth>.55),'signature must be enlarged');
  const card=await popup.locator('.younghoon-postcard-stage').boundingBox();assert.ok(Math.abs(card.width/card.height-.75)<.01);
  await page.waitForTimeout(1700);
+ assert.ok(await popup.locator('.younghoon-postcard-pen').evaluateAll(els=>els.every(el=>getComputedStyle(el).opacity==='0')),'future pen strokes must stay invisible instead of showing round-cap dots');
  assert.ok(await popup.locator('.younghoon-postcard-turn').evaluate(el=>getComputedStyle(el).transform==='matrix(1, 0, 0, 1, 0, 0)'||getComputedStyle(el).transform==='matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)'));
  await page.screenshot({path:`work/younghoon-postcard-front-${mobile}.png`});
  assert.ok(await popup.locator('.younghoon-postcard-pen').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset)>.9));
  await page.waitForTimeout(3200);
  const ink=await popup.locator('.younghoon-postcard-words .younghoon-postcard-pen').evaluateAll(els=>els.map(el=>parseFloat(getComputedStyle(el).strokeDashoffset)));
+ const future=await popup.locator('.younghoon-postcard-words .younghoon-postcard-pen').evaluateAll(els=>els.filter(el=>el.getAnimations().some(a=>a.effect.getComputedTiming().progress===null)).map(el=>getComputedStyle(el).opacity));
+ assert.ok(future.length>0&&future.every(value=>value==='0'),'upcoming strokes must not expose disconnected dots');
  assert.ok(ink.some(x=>x<.001)&&ink.some(x=>x>.9),'strokes must draw in sequence instead of text typing');
  assert.equal(await popup.getByRole('img',{name:'给今天陪我寄信的人',exact:true}).count(),1);
  assert.equal(await popup.getByRole('img',{name:'younghong',exact:true}).count(),1);
