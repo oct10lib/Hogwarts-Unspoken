@@ -1,3 +1,4 @@
+import { CrestTransition } from "./CrestTransition";
 import { StudentArchive } from "./StudentArchive";
 import { prepareArchiveVoice, startArchiveMusic, stopArchiveMusic } from "./studentArchive";
 import { CurtainPreview } from "./CurtainPreview";
@@ -72,8 +73,10 @@ function StoryPlayer() {
   const qPreviewDay = Number(previewMode?.match(/^q-day([1-9]|[12][0-9]|3[01])$/)?.[1]);
   const previewDay = previewEnding ? 31 : qPreviewDay || hyunjaePreviewDay || ericPreviewDay || juyeonPreviewDay || sunwooPreviewDay || younghoonPreviewDay || jcodePreviewDay || (previewMode === "q-day6" || previewMode === "jcode-day6" ? 6 : previewMode === "q-day12" || previewMode === "jcode-day12" ? 12 : (previewMode === "q-day31" || previewMode === "hyunjae-day31") ? 31 : undefined);
   const previewLead = previewMode?.startsWith("eric-") ? "eric" : previewMode?.startsWith("juyeon-") ? "juyeon" : previewMode?.startsWith("sunwoo-") ? "sunwoo" : previewMode?.startsWith("younghoon-") ? "younghoon" : previewMode?.startsWith("hyunjae-") ? "hyunjae" : previewMode?.startsWith("jcode-") ? "jacob" : "q";
-  const [coverOpened, setCoverOpened] = useState(Boolean(previewDay) || previewMode === "intro");
+  const [coverOpened, setCoverOpened] = useState(Boolean(previewDay) || previewMode === "intro" || previewMode === "crest");
   const [archiveDone, setArchiveDone] = useState(false);
+  const [crestVisible, setCrestVisible] = useState(previewMode === "crest");
+  const crestEnabled = import.meta.env.VITE_OPENING_CRESTS === "true";
   const [work, setWork] = useState<Work | null>(null);
   const [error, setError] = useState("");
   const [identity, setIdentity] = useState<Identity | null>(() => previewDay ? {
@@ -127,6 +130,7 @@ function StoryPlayer() {
     if (previewDay) history.replaceState({}, "", location.pathname);
     stopArchiveMusic();
     setArchiveDone(true);
+    setCrestVisible(false);
     setCoverOpened(true);
     setIdentity(null);
     setName("");
@@ -147,7 +151,7 @@ function StoryPlayer() {
   };
   return (
     <main className={`story-runtime${previewDay && previewLead === "eric" ? " eric-preview-runtime" : ""}`}>
-      {previewMode === "intro" && archiveDone ? <section className="student-archive"><div className="archive-leaf archive-preview-complete"><h1>Student Archive</h1><p>人物介绍已播放完毕</p><button type="button" onClick={() => setArchiveDone(false)}>重新观看</button><a href={location.pathname}>返回游戏</a></div></section> : previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : !isTest && !coverOpened && !error ? <HogwartsCover onPrepareEnter={() => { if (!identity) { prepareArchiveVoice(); startArchiveMusic(); } }} onEnter={() => setCoverOpened(true)} /> : !isTest && !archiveDone && (previewMode === "intro" || !identity) ? <StudentArchive preview={previewMode === "intro"} onComplete={() => { stopArchiveMusic(); setArchiveDone(true); }} /> : work ? (
+      {(previewMode === "intro" || previewMode === "crest") && archiveDone ? <section className="student-archive"><div className="archive-leaf archive-preview-complete"><h1>Student Archive</h1><p>人物介绍已播放完毕</p><button type="button" onClick={() => { setArchiveDone(false); if (previewMode === "crest") setCrestVisible(true); }}>重新观看</button><a href={location.pathname}>返回游戏</a></div></section> : previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : crestVisible ? <CrestTransition onComplete={() => { stopArchiveMusic(); setCrestVisible(false); setArchiveDone(true); }} /> : !isTest && !coverOpened && !error ? <HogwartsCover onPrepareEnter={() => { if (!identity) { prepareArchiveVoice(); startArchiveMusic(); } }} onEnter={() => setCoverOpened(true)} /> : !isTest && !archiveDone && (previewMode === "intro" || !identity) ? <StudentArchive preview={previewMode === "intro"} onComplete={skipped => { if (crestEnabled && !skipped) setCrestVisible(true); else { stopArchiveMusic(); setArchiveDone(true); } }} /> : work ? (
         !isTest && !identity ? (
           <section className="hogwarts-entry" aria-label="霍格沃茨入学登记">
             <div className="hogwarts-form">

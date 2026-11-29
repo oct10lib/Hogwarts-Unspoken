@@ -1,0 +1,16 @@
+Opening crest transition (pending transparent artwork)
+
+Order confirmed by the owner: Gryffindor top left, Slytherin top right, Ravenclaw bottom left, Hufflepuff bottom right. The crests hover, converge at a constant pace, dissolve softly into house-colored particles, and reveal the Hogwarts crest with a restrained golden halo.
+
+After all seven introductions, the final crest holds indefinitely. Only a click/tap anywhere or Enter/Space after the animation completes opens registration. Early clicks do not skip the sequence. Opening music continues through this scene and stops before registration. Hidden tabs pause the timeline; reduced motion uses a short fade.
+
+Feature is disabled in normal builds until verified transparent artwork is supplied. Enable locally with VITE_OPENING_CRESTS=true. Direct isolated preview: ?preview=crest.
+
+Required artwork paths (ravenclaw.png, hufflepuff.png and hogwarts.png are currently prepared):
+public/intro/crests/gryffindor.png
+public/intro/crests/slytherin.png
+public/intro/crests/ravenclaw.png
+public/intro/crests/hufflepuff.png
+public/intro/crests/hogwarts.png
+
+The initial image extraction calls were rejected. After the owner supplied a new ZIP and requested watermark removal, Ravenclaw succeeded with genuine transparency. The owner later supplied a watermark-free JPEG archive; Hufflepuff then succeeded. Gryffindor and Slytherin were still rejected. The ZIP contains four RGB images with a baked-in checkerboard and watermark, not transparent PNG assets. The owner supplied IMG_6777.PNG.zip afterwards; the school crest has a real RGBA transparency channel and was copied without alteration. No alternate crest artwork or placeholder is published. scripts/verify-crest-transition.mjs intercepts asset requests with temporary neutral shapes solely to test behavior; it does not verify final art appearance or transparency fidelity.

@@ -1,0 +1,26 @@
+.crest-transition{position:fixed;inset:0;z-index:85;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#192230,#090e18 75%);cursor:default;touch-action:manipulation;outline:none}
+.crest-transition[data-ready=true]{cursor:pointer}
+.crest-transition:focus-visible{box-shadow:inset 0 0 0 2px #bfa878}
+.crest-canvas{--corner-width:min(25vw,225px);--corner-height:min(26dvh,210px);position:relative;width:min(94vw,860px);height:min(88dvh,720px);opacity:0;perspective:1200px;isolation:isolate}
+.crest-traveller{position:absolute;left:50%;top:50%;width:clamp(85px,23vmin,180px);aspect-ratio:1/1;display:grid;place-items:center;transform:translate(calc(-50% + var(--corner-x) * var(--corner-width)),calc(-50% + var(--corner-y) * var(--corner-height)));will-change:transform,opacity,filter}
+.crest-house-image{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--crest-color) 35%,transparent));will-change:transform}
+.crest-school-image{position:absolute;left:50%;top:50%;width:clamp(170px,45vmin,335px);height:clamp(210px,58vmin,430px);object-fit:contain;transform:translate(-50%,-50%);opacity:0;filter:blur(10px);clip-path:circle(0 at center);will-change:transform,opacity,filter,clip-path}
+.crest-gold-halo{position:absolute;left:50%;top:50%;width:clamp(180px,50vmin,370px);aspect-ratio:1;border:1px solid #c7ac70;border-radius:50%;box-shadow:0 0 35px #c7ac7020,inset 0 0 25px #c7ac7015;transform:translate(-50%,-50%) scale(.6);opacity:0}
+.crest-stardust{position:absolute;inset:0;pointer-events:none}
+.crest-stardust i{position:absolute;left:50%;top:50%;width:3px;height:3px;background:var(--crest-color);border-radius:50%;box-shadow:0 0 8px var(--crest-color),0 0 16px color-mix(in srgb,var(--crest-color) 30%,transparent);opacity:0}
+.crest-transition[data-started=true] .crest-canvas{animation:crest-page-in .8s ease-out both}
+.crest-transition[data-started=true] .crest-traveller{animation:crest-converge 9s linear both}
+.crest-transition[data-started=true] .crest-house-image{animation:crest-hover 2s ease-in-out both}
+.crest-transition[data-started=true] .crest-stardust i{animation:crest-particle 8s var(--delay) ease-in-out both}
+.crest-transition[data-started=true] .crest-school-image{animation:crest-reform 9s ease-in-out both}
+.crest-transition[data-started=true] .crest-gold-halo{animation:crest-halo 9s ease-in-out both}
+.crest-transition[data-paused=true] *{animation-play-state:paused!important}
+.crest-retry{position:absolute;bottom:12%;color:#d7c49e;border:1px solid #8a795a;background:#131b28;padding:12px 20px;border-radius:4px;font:400 15px serif}
+@keyframes crest-page-in{from{opacity:0;transform:perspective(1200px) rotateY(-10deg)}to{opacity:1;transform:none}}
+@keyframes crest-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes crest-converge{0%,22.222%{opacity:1;filter:blur(0);transform:translate(calc(-50% + var(--corner-x) * var(--corner-width)),calc(-50% + var(--corner-y) * var(--corner-height))) scale(1)}52%{opacity:1;filter:blur(0);transform:translate(calc(-50% + var(--corner-x) * 13px),calc(-50% + var(--corner-y) * 13px)) scale(.85)}66%{opacity:.25;filter:blur(6px);transform:translate(-50%,-50%) scale(.55)}75%,100%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.3)}}
+@keyframes crest-particle{0%,25%{opacity:0;transform:translate(calc(var(--corner-x) * var(--corner-width) + var(--scatter)),calc(var(--corner-y) * var(--corner-height)))}35%{opacity:.45}60%{opacity:.65;transform:translate(calc(var(--corner-x) * 40px),calc(var(--corner-y) * 40px + var(--scatter)))}78%{opacity:.25;transform:translate(var(--scatter),0) scale(.7)}94%,100%{opacity:0;transform:translate(0,0) scale(.1)}}
+@keyframes crest-reform{0%,68%{opacity:0;filter:blur(10px);clip-path:circle(0 at center);transform:translate(-50%,-50%) scale(.68)}84%{opacity:.7;filter:blur(2px);clip-path:circle(45% at center)}94%,100%{opacity:1;filter:blur(0);clip-path:circle(80% at center);transform:translate(-50%,-50%) scale(1)}}
+@keyframes crest-halo{0%,75%{opacity:0;transform:translate(-50%,-50%) scale(.65)}87%{opacity:.4;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.crest-transition[data-started=true] .crest-canvas{animation:crest-page-in .4s ease both}.crest-transition[data-started=true] .crest-traveller,.crest-transition[data-started=true] .crest-stardust i,.crest-transition[data-started=true] .crest-gold-halo{animation:none;opacity:0}.crest-transition[data-started=true] .crest-school-image{animation:crest-reduced 1.8s ease both}.crest-transition[data-started=true] .crest-house-image{animation:none}}
+@keyframes crest-reduced{from{opacity:0;filter:blur(2px);clip-path:circle(80% at center)}to{opacity:1;filter:blur(0);clip-path:circle(80% at center)}}

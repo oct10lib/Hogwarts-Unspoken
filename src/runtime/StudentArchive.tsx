@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { archiveHouses, archiveMedia, archiveVoice, studentArchive, startArchiveMusic, duckArchiveMusic, stopArchiveMusic } from "./studentArchive";
 import "./StudentArchive.css";
 
-export function StudentArchive({ onComplete, preview = false }: { onComplete: () => void; preview?: boolean }) {
+export function StudentArchive({ onComplete, preview = false }: { onComplete: (skipped?: boolean) => void; preview?: boolean }) {
   const [index, setIndex] = useState(0);
   const [replay, setReplay] = useState(0);
   const [blocked, setBlocked] = useState(preview);
@@ -71,7 +71,7 @@ export function StudentArchive({ onComplete, preview = false }: { onComplete: ()
         </div>
       </div>
       <div className="archive-words" aria-live="polite"><div className="archive-divider" aria-hidden="true"><span>✧</span></div><p>{entry.chinese}</p><p lang="ko">{entry.quote}</p></div>
-      <footer><button type="button" onClick={replayPage}>{blocked ? "▷ 播放本页" : "↻ 重听本页"}</button><span className="archive-number">{["I", "II", "III", "IV", "V", "VI", "VII"][index]} / VII</span><button type="button" onClick={() => { archiveVoice().pause(); stopArchiveMusic(); onComplete(); }}>跳过介绍 »</button></footer>
+      <footer><button type="button" onClick={replayPage}>{blocked ? "▷ 播放本页" : "↻ 重听本页"}</button><span className="archive-number">{["I", "II", "III", "IV", "V", "VI", "VII"][index]} / VII</span><button type="button" onClick={() => { archiveVoice().pause(); stopArchiveMusic(); onComplete(true); }}>跳过介绍 »</button></footer>
     </article>
   </section>;
 }

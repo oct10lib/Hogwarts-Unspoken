@@ -1,0 +1,8 @@
+Prepared assets for the pending opening crest transition:
+- hogwarts.png: owner-supplied IMG_6777.PNG.zip; copied without modification; genuine RGBA transparency.
+- ravenclaw.png: edited from the owner's four-image archive at the owner's request to remove the lower-right watermark and baked checkerboard background; image editing tool output with transparency.
+
+- hufflepuff.png: background removed from the owner's watermark-free JPEG in 归档 2.zip using the image editing tool.
+
+Gryffindor and Slytherin are still missing prepared assets because their editing calls were rejected. No substitutes or test fixtures are included here.
+The transition remains disabled in normal builds until the complete artwork is verified.
