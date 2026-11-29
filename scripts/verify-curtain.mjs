@@ -54,7 +54,9 @@ for(const desktop of [false,true]){
  if(process.env.CURTAIN_REAL_TIME&& !desktop)await p.locator('.curtain-thanks').waitFor({timeout:110000});
  else{await p.locator('.curtain-roll').evaluate(el=>el.getAnimations()[0].finish());await p.locator('.curtain-thanks').waitFor();}
  await p.getByRole('button',{name:'返回',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(1100);await p.screenshot({path:`work/curtain-${desktop?'desktop':'mobile'}-thanks.png`});
- assert.ok(await p.getByText('感谢你的赴约。',{exact:true}).isVisible());assert.ok(await p.getByText("There's no need to say goodbye just yet. There is always another winter at Hogwarts.",{exact:true}).isVisible());
+ const thankStyles=await p.locator('.curtain-thanks-copy').evaluate(el=>({head:getComputedStyle(el.querySelector('h1')).fontSize,lines:[...el.querySelectorAll('h2 span')].map(e=>({size:getComputedStyle(e).fontSize,text:e.textContent})),english:getComputedStyle(el.querySelector('p')).fontWeight}));
+ assert.ok(thankStyles.lines.every(line=>line.size===thankStyles.head&&!/[，。、！？]/.test(line.text)));assert.equal(thankStyles.english,'700');
+ assert.ok(await p.getByText('感谢你的赴约',{exact:true}).isVisible());assert.ok(await p.getByText("There's no need to say goodbye just yet. There is always another winter at Hogwarts.",{exact:true}).isVisible());
  await p.getByRole('button',{name:'返回',exact:true}).click();await p.getByRole('button',{name:'查看结局',exact:true}).waitFor();
  assert.equal(await p.getByRole('button',{name:'结束这一天',exact:true}).isDisabled(),true);
  await p.locator('.hogwarts-dock button').filter({hasText:'Date'}).click();assert.ok(await p.locator('select').evaluateAll(els=>els.every(el=>el.disabled)));
