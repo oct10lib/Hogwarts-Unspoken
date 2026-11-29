@@ -1,0 +1,40 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4182/';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(context);
+await context.addInitScript(()=>{const Original=window.Audio;window.testAudio=[];window.Audio=function(...args){const a=new Original(...args);window.testAudio.push(a);return a;};});
+const p=await context.newPage(), errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(base);await p.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
+await p.locator('[data-student=jacob]').waitFor();
+await p.waitForFunction(()=>window.testAudio.some(a=>a.src.endsWith('jacob-voice.m4a')&&!a.paused));
+assert.equal(await p.evaluate(()=>window.testAudio.find(a=>a.src.endsWith('opening-music.m4a'))?.loop),true);
+await p.waitForTimeout(1800);await p.screenshot({path:'work/intro-mobile.png',fullPage:true});
+const order=['jacob','younghoon','hyunjae','juyeon','q','sunwoo','eric'];
+for(const id of order){
+ await p.locator(`[data-student=${id}]`).waitFor({timeout:20000});
+ await p.waitForFunction(id=>window.testAudio.some(a=>a.src.endsWith(`${id}-voice.m4a`)&&!a.paused),id,{timeout:12000});
+ assert.equal(await p.evaluate(()=>window.testAudio.filter(a=>a.src.includes('-voice.')&&!a.paused).length),1);
+ const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);assert.equal(overflow,false);
+ // Seek through the actual clip; native media ended drives the page transition.
+ await p.evaluate(id=>{const a=window.testAudio.find(a=>a.src.endsWith(`${id}-voice.m4a`));a.currentTime=a.duration-.2;},id);
+}
+await p.getByRole('region',{name:'霍格沃茨入学登记'}).waitFor({timeout:10000});
+assert.equal(await p.evaluate(()=>window.testAudio.every(a=>a.paused)),true,'registration is silent');
+assert.equal(await p.evaluate(()=>localStorage.getItem('foundphone-hogwarts-identity-v1')),null);
+await p.locator('#wizard-name').fill('开场测试');await p.locator('.hogwarts-house.ravenclaw').click();await p.locator('.hogwarts-love-card').filter({hasText:'金泳勋'}).click();await p.getByRole('button',{name:'确认身份 · 进入魔法世界 →'}).click();await p.waitForFunction(()=>window.testAudio.some(a=>a.src.endsWith('ambient-01.m4a')&&!a.paused));assert.equal(await p.evaluate(()=>window.testAudio.find(a=>a.src.endsWith('opening-music.m4a'))?.paused),true);await p.evaluate(()=>localStorage.clear());
+await p.goto(`${base}?preview=intro`);await p.getByRole('button',{name:'播放本页'}).click();
+await p.waitForFunction(()=>window.testAudio.some(a=>a.src.endsWith('jacob-voice.m4a')&&!a.paused));
+await p.getByRole('button',{name:'重听本页'}).click();
+await p.waitForFunction(()=>window.testAudio.some(a=>a.src.endsWith('jacob-voice.m4a')&&!a.paused&&a.currentTime<1));
+await p.getByRole('button',{name:'跳过介绍 »'}).click();await p.getByText('人物介绍已播放完毕').waitFor();
+assert.equal(await p.evaluate(()=>window.testAudio.every(a=>a.paused)),true);
+await p.evaluate(()=>localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'旧存档',house:'ravenclaw',year:6,loveInterest:'q',runId:'archive-safe'})));
+const before=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+await p.goto(`${base}?preview=intro`);await p.getByRole('button',{name:'跳过介绍 »'}).click();
+assert.equal(await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage)))),before);
+await p.goto(base);await p.getByRole('button',{name:'推开霍格沃茨的大门'}).click();await p.locator('.hogwarts-device').waitFor({timeout:15000});assert.equal(await p.locator('.student-archive').count(),0);
+await p.setViewportSize({width:1440,height:1000});await p.goto(`${base}?preview=intro`);await p.waitForTimeout(2200);await p.screenshot({path:'work/intro-desktop.png',fullPage:true});
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+assert.deepEqual(errors,[]);await browser.close();console.log('PASS seven native-audio pages, age order, auto-turn, replay, skip, silent registration, preview/save isolation, old-save bypass, mobile/desktop');

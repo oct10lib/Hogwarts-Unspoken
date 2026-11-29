@@ -8,7 +8,7 @@ const towers = [
 ];
 const stars = Array.from({length: 88}, (_, i) => [((i * 337) % 1439), ((i * 109) % 397), i % 13 === 0 ? 1.8 : .7]);
 
-export function HogwartsCover({ onEnter }: { onEnter: () => void }) {
+export function HogwartsCover({ onEnter, onPrepareEnter }: { onEnter: () => void; onPrepareEnter?: () => void }) {
   const [leaving, setLeaving] = useState(false);
   return <section className="winter-cover" data-leaving={leaving} aria-label="Hogwarts Unspoken 游戏封页"
     onAnimationEnd={event => { if (event.target === event.currentTarget && leaving) onEnter(); }}>
@@ -60,6 +60,7 @@ export function HogwartsCover({ onEnter }: { onEnter: () => void }) {
       <h1 lang="en-GB"><span>Hogwarts Unspoken：</span><em>Snow Beneath Mistletoe</em></h1>
       <p>霍格沃茨 未说出口：槲寄生之下落雪</p>
       <button type="button" disabled={leaving} onClick={() => {
+        onPrepareEnter?.();
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) onEnter();
         else setLeaving(true);
       }}>推开霍格沃茨的大门</button>

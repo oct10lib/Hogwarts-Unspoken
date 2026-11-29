@@ -1,0 +1,6 @@
+Opening portraits and voice clips: supplied by the project owner for this introduction.
+Portrait backgrounds removed using the image editing tool; original supplied portraits retained locally outside the published bundle.
+Opening music: owner-supplied copy_33BEF322-D01D-492E-9C4D-5917DC8448FA.MOV, audio extracted to AAC.
+Names and Chinese/Korean quotes follow the owner's confirmed text. Order: oldest to youngest.
+Fonts: Cinzel Decorative, Pinyon Script, IM Fell English, Noto Serif KR, Noto Serif SC, Cormorant Garamond; open-font licenses in fonts/.
+FangZheng fonts are not bundled or represented as licensed. Noto Serif SC is the Chinese serif fallback; Korean currently uses Noto Serif KR.

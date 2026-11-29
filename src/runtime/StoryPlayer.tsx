@@ -1,3 +1,5 @@
+import { StudentArchive } from "./StudentArchive";
+import { prepareArchiveVoice, startArchiveMusic, stopArchiveMusic } from "./studentArchive";
 import { CurtainPreview } from "./CurtainPreview";
 import { stopMusicForCurtain } from "./gameMusic";
 import { clearGameRun } from "./resetGameRun";
@@ -70,7 +72,8 @@ function StoryPlayer() {
   const qPreviewDay = Number(previewMode?.match(/^q-day([1-9]|[12][0-9]|3[01])$/)?.[1]);
   const previewDay = previewEnding ? 31 : qPreviewDay || hyunjaePreviewDay || ericPreviewDay || juyeonPreviewDay || sunwooPreviewDay || younghoonPreviewDay || jcodePreviewDay || (previewMode === "q-day6" || previewMode === "jcode-day6" ? 6 : previewMode === "q-day12" || previewMode === "jcode-day12" ? 12 : (previewMode === "q-day31" || previewMode === "hyunjae-day31") ? 31 : undefined);
   const previewLead = previewMode?.startsWith("eric-") ? "eric" : previewMode?.startsWith("juyeon-") ? "juyeon" : previewMode?.startsWith("sunwoo-") ? "sunwoo" : previewMode?.startsWith("younghoon-") ? "younghoon" : previewMode?.startsWith("hyunjae-") ? "hyunjae" : previewMode?.startsWith("jcode-") ? "jacob" : "q";
-  const [coverOpened, setCoverOpened] = useState(Boolean(previewDay));
+  const [coverOpened, setCoverOpened] = useState(Boolean(previewDay) || previewMode === "intro");
+  const [archiveDone, setArchiveDone] = useState(false);
   const [work, setWork] = useState<Work | null>(null);
   const [error, setError] = useState("");
   const [identity, setIdentity] = useState<Identity | null>(() => previewDay ? {
@@ -122,6 +125,8 @@ function StoryPlayer() {
     stopMusicForCurtain();
     if (!previewDay && identity) clearGameRun(localStorage, identity);
     if (previewDay) history.replaceState({}, "", location.pathname);
+    stopArchiveMusic();
+    setArchiveDone(true);
     setCoverOpened(true);
     setIdentity(null);
     setName("");
@@ -137,11 +142,12 @@ function StoryPlayer() {
     if (!name.trim() || !house || !loveInterest || avatarBusy) return;
     const next = { name: name.trim().slice(0, 40), house, year, loveInterest, avatar, runId: crypto.randomUUID() };
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { setAvatarError("无法保存资料，请检查浏览器储存空间后重试。"); return; }
+    stopArchiveMusic();
     setIdentity(next);
   };
   return (
     <main className={`story-runtime${previewDay && previewLead === "eric" ? " eric-preview-runtime" : ""}`}>
-      {previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : !isTest && !coverOpened && !error ? <HogwartsCover onEnter={() => setCoverOpened(true)} /> : work ? (
+      {previewMode === "intro" && archiveDone ? <section className="student-archive"><div className="archive-leaf archive-preview-complete"><h1>Student Archive</h1><p>人物介绍已播放完毕</p><button type="button" onClick={() => setArchiveDone(false)}>重新观看</button><a href={location.pathname}>返回游戏</a></div></section> : previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : !isTest && !coverOpened && !error ? <HogwartsCover onPrepareEnter={() => { if (!identity) { prepareArchiveVoice(); startArchiveMusic(); } }} onEnter={() => setCoverOpened(true)} /> : !isTest && !archiveDone && (previewMode === "intro" || !identity) ? <StudentArchive preview={previewMode === "intro"} onComplete={() => { stopArchiveMusic(); setArchiveDone(true); }} /> : work ? (
         !isTest && !identity ? (
           <section className="hogwarts-entry" aria-label="霍格沃茨入学登记">
             <div className="hogwarts-form">
