@@ -43,10 +43,10 @@ for(const day of (process.env.MUSIC_FINALE_ONLY?[]:[6,12,24])){
  await page.waitForTimeout(1200);await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
  await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('/music/')&&!a.paused&&a.currentTime>39));
  await page.evaluate(()=>{const a=window.__musicAudios.findLast(a=>a.src.includes('/music/'));a.currentTime=a.duration-.35;});
- await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('/music/')&&a.ended));
- assert.equal(await page.getByRole('button',{name:'关闭背景音乐'}).count(),0);
+ await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('/music/ambient-01.m4a')&&!a.paused));
+ assert.equal(await page.getByRole('button',{name:'关闭背景音乐'}).count(),1);
  const score=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).affinity,key);assert.equal(score,55);
- console.log('PASS cross-day continuation, mute, refresh restore, natural end, unchanged score',day);}
+ console.log('PASS cross-day continuation, mute, refresh restore, ambient return after special, unchanged score',day);}
 {
  const run='music-finale-boundary',key=`hogwarts-younghoon-v1:${run}`;
  await page.goto(base);await page.evaluate(({run,key})=>{

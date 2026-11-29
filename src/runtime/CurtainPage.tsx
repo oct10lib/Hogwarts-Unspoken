@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { references, musicCredits, curtainThanks, creditCopyright, readCurtainSnapshot, writeCurtainSnapshot, type CurtainSnapshot } from "./curtainContent";
-import { stopMusicForCurtain } from "./gameMusic";
 import "./CurtainPage.css";
 export function CurtainPage({ saveKey, preview, onBack, onRestart, initialScreen = "credits" }: { initialScreen?: "credits" | "thanks"; saveKey: string; preview: boolean; onBack: () => void; onRestart: () => void }) {
   const initial = useRef<CurtainSnapshot>(!preview && readCurtainSnapshot(saveKey) || { screen: initialScreen, elapsed: initialScreen === "thanks" ? 6000 : 0, duration: 0 });
@@ -47,7 +46,7 @@ export function CurtainPage({ saveKey, preview, onBack, onRestart, initialScreen
         </section>
       </div></div> : <section className="curtain-thanks" style={{ "--thanks-elapsed": `${thanksElapsed}ms` } as CSSProperties} aria-label="感谢你的赴约">
         <div className="curtain-thanks-copy"><h1>{curtainThanks[0]}</h1><h2>{curtainThanks[1].split("\n").map((part) => <span key={part}>{part}</span>)}</h2><p lang="en">{curtainThanks[2]}</p><p lang="en">{curtainThanks[3]}</p></div>
-        {ready && <div className="curtain-actions"><button onClick={() => { allowSave.current = false; writeCurtainSnapshot(saveKey, { screen: "review", elapsed: 6000, duration: 6000 }, preview); stopMusicForCurtain(); onBack(); }}>返回</button><button onClick={() => { allowSave.current = false; onRestart(); }}>重新开始</button></div>}
+        {ready && <div className="curtain-actions"><button onClick={() => { allowSave.current = false; writeCurtainSnapshot(saveKey, { screen: "review", elapsed: 6000, duration: 6000 }, preview); onBack(); }}>返回</button><button onClick={() => { allowSave.current = false; onRestart(); }}>重新开始</button></div>}
       </section>}
       <div className="curtain-gold" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ left: `${5 + i * 8}%`, top: `${10 + i * 23 % 80}%`, animationDelay: `${-i * 1.3}s` }} />)}</div>
     </div>
