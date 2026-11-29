@@ -4,8 +4,9 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:4182/';
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
 async function context(options = {}) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', ...options });
-  // Logic-only fixtures: never published or presented as the user's crest artwork.
-  await c.route('**/intro/crests/*.png', route => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="130"><path d="M10 10H90V85L50 120 10 85Z" fill="#c2a76b"/></svg>' }));
+  if (process.env.ONLINE_FETCH) await (await import('../work/trusted-online-fetch.mjs')).attach(c);
+  // Fixtures can still test logic independently; release checks use REAL_ASSETS=1.
+  if (!process.env.REAL_ASSETS) await c.route('**/intro/crests/*.png', route => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="130"><path d="M10 10H90V85L50 120 10 85Z" fill="#c2a76b"/></svg>' }));
   await c.addInitScript(() => { const Original = window.Audio; window.crestTestAudio = []; window.Audio = function (...args) { const a = new Original(...args); window.crestTestAudio.push(a); return a; }; });
   return c;
 }
@@ -38,4 +39,4 @@ assert.equal(await g.evaluate(() => localStorage.getItem('foundphone-hogwarts-id
 const c3 = await context({ reducedMotion: 'reduce' }), r = await c3.newPage();
 await r.goto(`${base}?preview=crest`); await r.locator('.crest-transition[data-ready=true]').waitFor({ timeout: 6000 });
 assert.equal(await r.locator('.crest-transition').count(), 1); await r.mouse.click(10, 10); await r.getByText('人物介绍已播放完毕').waitFor();
-await browser.close(); console.log('PASS fixture-only: corner order, early-click guard, held final crest, keyboard/tap continuation, seven-person handoff, music through transition and silent registration, preview isolation, reduced motion');
+await browser.close(); console.log(`PASS ${process.env.REAL_ASSETS ? 'actual crest assets' : 'fixture-only'}: corner order, early-click guard, held final crest, keyboard/tap continuation, seven-person handoff, music through transition and silent registration, preview isolation, reduced motion`);

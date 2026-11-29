@@ -22,7 +22,7 @@ export function CrestTransition({ onComplete }: { onComplete: () => void }) {
     let cancelled = false;
     Promise.all(crestAssets.map(async id => {
       const image = new Image(); image.src = crestUrl(id); await image.decode();
-    })).then(() => { if (!cancelled) setLoaded(true); }).catch(() => { if (!cancelled) setFailed(true); });
+    })).then(() => { if (!cancelled) { setPaused(document.hidden); setLoaded(true); } }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, [attempt]);
   useEffect(() => {

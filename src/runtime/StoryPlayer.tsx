@@ -76,7 +76,7 @@ function StoryPlayer() {
   const [coverOpened, setCoverOpened] = useState(Boolean(previewDay) || previewMode === "intro" || previewMode === "crest");
   const [archiveDone, setArchiveDone] = useState(false);
   const [crestVisible, setCrestVisible] = useState(previewMode === "crest");
-  const crestEnabled = import.meta.env.VITE_OPENING_CRESTS === "true";
+  const crestEnabled = import.meta.env.VITE_OPENING_CRESTS !== "false";
   const [work, setWork] = useState<Work | null>(null);
   const [error, setError] = useState("");
   const [identity, setIdentity] = useState<Identity | null>(() => previewDay ? {

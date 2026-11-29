@@ -20,6 +20,8 @@ for(const id of order){
  // Seek through the actual clip; native media ended drives the page transition.
  await p.evaluate(id=>{const a=window.testAudio.find(a=>a.src.endsWith(`${id}-voice.m4a`));a.currentTime=a.duration-.2;},id);
 }
+await p.locator('.crest-transition[data-started=true]').waitFor({timeout:20000});
+await p.locator('.crest-transition[data-ready=true]').waitFor({timeout:12000});await p.mouse.click(10,10);
 await p.getByRole('region',{name:'霍格沃茨入学登记'}).waitFor({timeout:10000});
 assert.equal(await p.evaluate(()=>window.testAudio.every(a=>a.paused)),true,'registration is silent');
 assert.equal(await p.evaluate(()=>localStorage.getItem('foundphone-hogwarts-identity-v1')),null);
