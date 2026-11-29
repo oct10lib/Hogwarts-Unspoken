@@ -65,7 +65,6 @@ export function StudentArchive({ onComplete, preview = false }: { onComplete: ()
           <img src={archiveMedia(entry.id, "portrait")} alt={`${entry.name}半身像`} fetchPriority="high" />
         </div>
         <div className="archive-identity">
-          <div className="archive-house-badge" aria-hidden="true">{house.glyph}</div>
           <p className="archive-house"><span lang="en">{house.english}</span><span>{house.name}</span></p>
           <h2>{entry.name}<span className="archive-name-dot"> · </span><span lang="ko">{entry.korean}</span></h2>
           <p className="archive-signature" lang="en">{entry.roman}</p>
