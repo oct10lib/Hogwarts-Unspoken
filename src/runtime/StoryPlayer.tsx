@@ -1,3 +1,4 @@
+import { DesignerMark } from "./DesignerMark";
 import { CrestTransition } from "./CrestTransition";
 import { StudentArchive } from "./StudentArchive";
 import { prepareArchiveVoice, startArchiveMusic, stopArchiveMusic } from "./studentArchive";
@@ -236,4 +237,4 @@ function StoryPlayer() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<StoryPlayer />);
+createRoot(document.getElementById("root")!).render(<><StoryPlayer /><DesignerMark /></>);

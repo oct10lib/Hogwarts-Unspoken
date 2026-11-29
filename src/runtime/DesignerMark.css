@@ -1,0 +1,4 @@
+@font-face{font-family:"Designer Signature";src:url("/fonts/intro-signature.ttf") format("truetype");font-weight:400;font-display:swap}
+.designer-mark{position:fixed;inset:auto;left:50%;bottom:max(4px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:max-content;height:auto;max-width:calc(100vw - 16px);margin:0;padding:0;border:0;overflow:visible;background:transparent;pointer-events:none;user-select:none;white-space:nowrap;font:400 16px/1.15 "Designer Signature",cursive;color:#c1ad87;text-shadow:0 1px 3px #000b;opacity:.85}
+.designer-mark::backdrop{background:transparent;pointer-events:none}
+@media(max-width:600px){.designer-mark{font-size:15px}}
