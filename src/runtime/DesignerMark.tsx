@@ -3,7 +3,7 @@ import "./DesignerMark.css";
 
 /** Shared signature, including above native story dialogs, without capturing clicks. */
 export function DesignerMark() {
-  const mark = useRef<HTMLSpanElement>(null);
+  const mark = useRef<HTMLElement>(null);
   useEffect(() => {
     const node = mark.current;
     if (!node || typeof node.showPopover !== "function") return;
@@ -24,5 +24,5 @@ export function DesignerMark() {
     bringForward();
     return () => { observer.disconnect(); if (node.isConnected && node.matches(":popover-open")) node.hidePopover(); };
   }, []);
-  return <span ref={mark} popover="manual" className="designer-mark" lang="en">designed by Oct10_lib</span>;
+  return <footer ref={mark} popover="manual" className="designer-mark" lang="en">designed by Oct10_lib</footer>;
 }

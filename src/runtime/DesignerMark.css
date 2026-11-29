@@ -1,4 +1,16 @@
-@font-face{font-family:"Designer Signature";src:url("/fonts/intro-signature.ttf") format("truetype");font-weight:400;font-display:swap}
-.designer-mark{position:fixed;inset:auto;left:50%;bottom:max(4px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:max-content;height:auto;max-width:calc(100vw - 16px);margin:0;padding:0;border:0;overflow:visible;background:transparent;pointer-events:none;user-select:none;white-space:nowrap;font:400 16px/1.15 "Designer Signature",cursive;color:#c1ad87;text-shadow:0 1px 3px #000b;opacity:.85}
+@font-face{font-family:"Designer Footer";src:url("/fonts/curtain-cormorant.ttf") format("truetype");font-weight:300 700;font-display:swap}
+:root{--designer-footer-height:calc(48px + env(safe-area-inset-bottom,0px));--game-viewport-height:calc(100dvh - var(--designer-footer-height))}
+.designer-mark{position:fixed;inset:auto 0 0;z-index:2147483000;box-sizing:border-box;display:grid;place-items:center;width:100%;height:var(--designer-footer-height);max-width:none;margin:0;padding:0 16px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid #38373c;background:#0d0d0f;overflow:hidden;pointer-events:none;user-select:none;white-space:nowrap;font:400 15px/1.4 "Designer Footer",Georgia,serif;letter-spacing:.14em;color:#a19da8;text-shadow:none;opacity:1}
 .designer-mark::backdrop{background:transparent;pointer-events:none}
-@media(max-width:600px){.designer-mark{font-size:15px}}
+/* Give the footer its own space on every shared surface. */
+body .story-runtime{height:var(--game-viewport-height);min-height:0}
+body .student-archive,body .crest-transition,body .curtain-page{bottom:var(--designer-footer-height)}
+body .student-archive .archive-leaf{height:min(940px,calc(var(--game-viewport-height) - 40px))}
+body .crest-transition .crest-canvas{height:min(calc(var(--game-viewport-height) * .88),720px)}
+body .curtain-page .curtain-paper{height:min(calc(var(--game-viewport-height) * .92),1050px)}
+body .hogwarts-device[aria-label="Hogwarts Unspoken"]{height:min(810px,calc(var(--game-viewport-height) - 56px))}
+body dialog:modal{bottom:var(--designer-footer-height);max-height:calc(var(--game-viewport-height) - 12px)}
+body .ending-letter-stage{max-height:94%}
+@media(max-width:600px){body .student-archive .archive-leaf{height:calc(var(--game-viewport-height) - 20px)}}
+@media(max-width:480px){body .hogwarts-device[aria-label="Hogwarts Unspoken"]{height:var(--game-viewport-height)}}
+@media(orientation:landscape) and (max-height:650px){body .student-archive .archive-leaf{height:calc(var(--game-viewport-height) - 20px)}}

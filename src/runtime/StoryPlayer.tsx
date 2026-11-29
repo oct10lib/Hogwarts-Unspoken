@@ -156,10 +156,9 @@ function StoryPlayer() {
         !isTest && !identity ? (
           <section className="hogwarts-entry" aria-label="霍格沃茨入学登记">
             <div className="hogwarts-form">
-              <div className="hogwarts-crest">✧ H ✧</div>
+              <img className="hogwarts-registration-crest" src={`${import.meta.env.BASE_URL}intro/crests/hogwarts.png`} alt="霍格沃茨校徽" />
               <p className="hogwarts-eyebrow">HOGWARTS SCHOOL OF WITCHCRAFT AND WIZARDRY</p>
               <h1>霍格沃茨入学登记</h1>
-              <p className="hogwarts-intro">欢迎来到霍格沃茨高年级篇。选择五至七年级，只体验所选的一个学年。</p>
               <div className="hogwarts-avatar-picker">
                 <label className="hogwarts-avatar-trigger" htmlFor="wizard-avatar">
                   {avatar ? <img src={avatar} alt="头像预览" /> : <span aria-hidden="true">＋</span>}
@@ -184,7 +183,7 @@ function StoryPlayer() {
               <p className="hogwarts-label">选择学院</p>
               <div className="hogwarts-houses">
                 {houses.map(h => <button key={h.id} type="button" aria-pressed={house === h.id} className={`hogwarts-house ${h.id} ${house === h.id ? "selected" : ""}`} onClick={() => setHouse(h.id)}>
-                  <span className="hogwarts-symbol">{h.symbol}</span><strong>{h.name}</strong><small>{h.english}</small><span className="hogwarts-trait">{h.trait}</span>
+                  <img className="hogwarts-symbol hogwarts-house-crest" src={`${import.meta.env.BASE_URL}intro/crests/${h.id}.png`} alt={`${h.name}院徽`} /><strong>{h.name}</strong><small>{h.english}</small><span className="hogwarts-trait">{h.trait}</span>
                 </button>)}
               </div>
               <label className="hogwarts-label" htmlFor="wizard-year">选择年级</label>
