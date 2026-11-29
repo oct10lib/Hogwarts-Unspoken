@@ -27,7 +27,7 @@ test("restart deletes this run's identity, scenes, mail, gifts, album, dates, au
 });
 
 test("a saved creator-seal hold resumes before thanks without replaying the ending", () => {
- vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ screen: "seal", elapsed: 750, duration: 2000 }) });
+ vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ screen: "seal", elapsed: 750, duration: 3000 }) });
  const html = renderToStaticMarkup(<HogwartsEnding kind="friends" text="原版结尾" character={{id:"younghoon",name:"金泳勋"}} affinity={87} jealousy={0} onBack={()=>{}} onRestart={()=>{}} saveKey="seal-resume" />);
  expect(html).toContain('data-phase="seal"');
  expect(html).toContain('SEALED BY Seon-i');

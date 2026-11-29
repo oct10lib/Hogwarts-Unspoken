@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { references, musicCredits, curtainThanks, curtainSeal, creditCopyright, readCurtainSnapshot, writeCurtainSnapshot, type CurtainSnapshot } from "./curtainContent";
 import "./CurtainPage.css";
-const loadCurtainFonts = () => Promise.all([document.fonts.load('28px "Curtain Cinzel"'), document.fonts.load('22px "Curtain Cormorant"'), document.fonts.load('18px "Curtain Cormorant Italic"'), document.fonts.load('15px "Curtain Chinese"'), document.fonts.load('italic 700 34px "Curtain Seal Script"')]);
+const loadCurtainFonts = () => Promise.all([document.fonts.load('28px "Curtain Cinzel"'), document.fonts.load('22px "Curtain Cormorant"'), document.fonts.load('18px "Curtain Cormorant Italic"'), document.fonts.load('15px "Curtain Chinese"'), document.fonts.load('italic 700 30px "Curtain Cormorant Italic"')]);
 function sealPosition(viewport: HTMLDivElement, seal: HTMLElement) {
   return (viewport.parentElement?.clientHeight ?? viewport.clientHeight) / 2 - viewport.offsetTop - seal.offsetTop - seal.clientHeight / 2;
 }
@@ -26,7 +26,7 @@ export function CurtainPage({ saveKey, preview, onBack, onRestart, initialScreen
       animation.onfinish = () => {
         if (roll.current) roll.current.style.transform = `translateY(${end}px)`;
         allowSave.current = false;
-        writeCurtainSnapshot(saveKey, { screen: "seal", elapsed: 0, duration: 2000 }, preview);
+        writeCurtainSnapshot(saveKey, { screen: "seal", elapsed: 0, duration: 3000 }, preview);
         setPhase("seal");
       };
       if (document.hidden) animation.pause();
@@ -38,15 +38,15 @@ export function CurtainPage({ saveKey, preview, onBack, onRestart, initialScreen
     if (phase !== "seal") return;
     allowSave.current = true;
     let cancelled = false, positioned = false, running = false, started = 0;
-    let elapsed = initial.current.screen === "seal" ? Math.min(2000, Math.max(0, initial.current.elapsed)) : 0;
+    let elapsed = initial.current.screen === "seal" ? Math.min(3000, Math.max(0, initial.current.elapsed)) : 0;
     let timer: number | undefined;
-    const currentElapsed = () => Math.min(2000, elapsed + (running ? performance.now() - started : 0));
-    const save = () => { if (allowSave.current) writeCurtainSnapshot(saveKey, { screen: "seal", elapsed: currentElapsed(), duration: 2000 }, preview); };
+    const currentElapsed = () => Math.min(3000, elapsed + (running ? performance.now() - started : 0));
+    const save = () => { if (allowSave.current) writeCurtainSnapshot(saveKey, { screen: "seal", elapsed: currentElapsed(), duration: 3000 }, preview); };
     const pause = () => { elapsed = currentElapsed(); running = false; window.clearTimeout(timer); save(); };
     const resume = () => {
       if (!positioned || running || document.hidden) return;
       started = performance.now(); running = true;
-      timer = window.setTimeout(() => { allowSave.current = false; writeCurtainSnapshot(saveKey, { screen: "thanks", elapsed: 0, duration: 6000 }, preview); setPhase("thanks"); }, Math.max(0, 2000 - elapsed));
+      timer = window.setTimeout(() => { allowSave.current = false; writeCurtainSnapshot(saveKey, { screen: "thanks", elapsed: 0, duration: 6000 }, preview); setPhase("thanks"); }, Math.max(0, 3000 - elapsed));
     };
     const position = () => { if (roll.current && viewport.current && seal.current) roll.current.style.transform = `translateY(${sealPosition(viewport.current, seal.current)}px)`; };
     const visibility = () => { if (document.hidden) pause(); else resume(); };

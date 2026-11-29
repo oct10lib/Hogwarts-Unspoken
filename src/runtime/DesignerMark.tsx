@@ -24,5 +24,5 @@ export function DesignerMark() {
     bringForward();
     return () => { observer.disconnect(); if (node.isConnected && node.matches(":popover-open")) node.hidePopover(); };
   }, []);
-  return <footer ref={mark} popover="manual" className="designer-mark" lang="en">designed by Oct10_lib</footer>;
+  return <footer ref={mark} popover="manual" className="designer-mark" lang="en"><span>ORIGINAL CREATION by oct10_lib</span><span>Winter 2026</span></footer>;
 }
