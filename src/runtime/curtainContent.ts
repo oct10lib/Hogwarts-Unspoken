@@ -23,11 +23,12 @@ export const curtainThanks = [
   "There's no need to say goodbye just yet. There is always another winter at Hogwarts.",
 ] as const;
 export const creditCopyright = "All music rights belong to their respective copyright holders.";
-export type CurtainSnapshot = { screen: "credits" | "thanks" | "review"; elapsed: number; duration: number };
+export const curtainSeal = ["SEALED BY Seon-i", "ONE WINTER, SEVEN STORIES", "EST. 2026"] as const;
+export type CurtainSnapshot = { screen: "credits" | "seal" | "thanks" | "review"; elapsed: number; duration: number };
 export const curtainStorageKey = (run: string) => `foundphone-curtain-v1:${run}`;
 export function readCurtainSnapshot(key: string): CurtainSnapshot | undefined {
   try { const saved = JSON.parse(localStorage.getItem(key) ?? "null") as CurtainSnapshot | null;
-    if (saved && ["credits", "thanks", "review"].includes(saved.screen) && Number.isFinite(saved.elapsed) && Number.isFinite(saved.duration)) return saved;
+    if (saved && ["credits", "seal", "thanks", "review"].includes(saved.screen) && Number.isFinite(saved.elapsed) && Number.isFinite(saved.duration)) return saved;
   } catch { /* No curtain progress has been saved. */ }
 }
 export function writeCurtainSnapshot(key: string, snapshot: CurtainSnapshot, preview = false) {

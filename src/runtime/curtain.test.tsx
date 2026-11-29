@@ -25,3 +25,13 @@ test("restart deletes this run's identity, scenes, mail, gifts, album, dates, au
  clearGameRun({get length(){return data.size;},key:i=>[...data.keys()][i]??null,removeItem:key=>{data.delete(key);}}, {name:"玩家",house:"ravenclaw",year:7,runId:run});
  expect([...data.keys()]).toEqual(["hogwarts-younghoon-v1:run-1234","foundphone-music-enabled-v1","unrelated-app-data"]);
 });
+
+test("a saved creator-seal hold resumes before thanks without replaying the ending", () => {
+ vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ screen: "seal", elapsed: 750, duration: 2000 }) });
+ const html = renderToStaticMarkup(<HogwartsEnding kind="friends" text="原版结尾" character={{id:"younghoon",name:"金泳勋"}} affinity={87} jealousy={0} onBack={()=>{}} onRestart={()=>{}} saveKey="seal-resume" />);
+ expect(html).toContain('data-phase="seal"');
+ expect(html).toContain('SEALED BY Seon-i');
+ expect(html).toContain('ONE WINTER, SEVEN STORIES');
+ expect(html).toContain('EST. 2026');
+ expect(html).not.toContain('>继续</button>');
+});

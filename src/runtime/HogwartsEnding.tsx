@@ -91,7 +91,7 @@ function EndingArt({kind}: {kind: EndingKind}) {
 export function HogwartsEnding({kind,text,character,affinity,jealousy,onBack,onRestart,showFriendGift = true,saveKey = "foundphone-curtain-v1:preview",preview = false}: Props) {
   const [sealed, setSealed] = useState(false);
   const [gift, setGift] = useState(false);
-  const [curtain, setCurtain] = useState(() => !preview && ["credits", "thanks"].includes(readCurtainSnapshot(saveKey)?.screen ?? ""));
+  const [curtain, setCurtain] = useState(() => !preview && ["credits", "seal", "thanks"].includes(readCurtainSnapshot(saveKey)?.screen ?? ""));
   useEffect(() => { if (!curtain) void preloadCurtainMusic(); }, [curtain]);
   if (curtain) return <CurtainPage saveKey={saveKey} preview={preview} onBack={onBack} onRestart={onRestart} />;
   return <div className="hogwarts-device-stage"><div className="hogwarts-device">
