@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { references, musicCredits, curtainThanks, creditCopyright, readCurtainSnapshot, writeCurtainSnapshot, type CurtainSnapshot } from "./curtainContent";
 import { stopMusicForCurtain } from "./gameMusic";
 import "./CurtainPage.css";
-export function CurtainPage({ saveKey, preview, onBack, onRestart }: { saveKey: string; preview: boolean; onBack: () => void; onRestart: () => void }) {
-  const initial = useRef<CurtainSnapshot>(!preview && readCurtainSnapshot(saveKey) || { screen: "credits", elapsed: 0, duration: 0 });
+export function CurtainPage({ saveKey, preview, onBack, onRestart, initialScreen = "credits" }: { initialScreen?: "credits" | "thanks"; saveKey: string; preview: boolean; onBack: () => void; onRestart: () => void }) {
+  const initial = useRef<CurtainSnapshot>(!preview && readCurtainSnapshot(saveKey) || { screen: initialScreen, elapsed: initialScreen === "thanks" ? 6000 : 0, duration: 0 });
   const [phase, setPhase] = useState(initial.current.screen === "thanks" ? "thanks" : "credits");
   const [ready, setReady] = useState(false), [thanksElapsed] = useState(initial.current.screen === "thanks" ? initial.current.elapsed : 0);
   const viewport = useRef<HTMLDivElement>(null), roll = useRef<HTMLDivElement>(null), allowSave = useRef(true);

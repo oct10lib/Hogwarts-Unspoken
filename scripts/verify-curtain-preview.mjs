@@ -1,0 +1,18 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4182/';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true}),c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(c);
+const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(base);await p.evaluate(()=>{localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'测试',house:'ravenclaw',year:6,loveInterest:'younghoon',runId:'preview-safe'}));localStorage.setItem('hogwarts-younghoon-v1:preview-safe',JSON.stringify({day:19,beat:0,cursor:{position:0},clues:[],affinity:82,open:false}));});
+const before=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+await p.goto(`${base}?preview=curtain-thanks`);await p.locator('.curtain-thanks').waitFor();await p.getByRole('button',{name:'返回',exact:true}).waitFor();
+assert.equal(await p.getByText('感谢你的赴约',{exact:true}).count(),1);
+assert.equal(await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage)))),before);
+await p.goto(`${base}?preview=curtain`);await p.locator('.curtain-roll').waitFor();await p.waitForFunction(()=>document.querySelector('.curtain-roll')?.getAnimations().length>0);
+assert.equal(await p.locator('.curtain-roll article').count(),14);await p.mouse.click(180,400);
+await p.locator('.curtain-roll').evaluate(el=>el.getAnimations()[0].finish());await p.locator('.curtain-thanks').waitFor();await p.getByRole('button',{name:'返回',exact:true}).waitFor({timeout:12000});
+assert.equal(await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage)))),before);
+await p.getByRole('button',{name:'返回',exact:true}).click();await p.getByRole('button',{name:'推开霍格沃茨的大门'}).waitFor();
+assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hogwarts-younghoon-v1:preview-safe')).day),19);
+await b.close();assert.deepEqual(errors,[]);console.log('PASS direct thanks, full curtain, normal-save isolation and return');

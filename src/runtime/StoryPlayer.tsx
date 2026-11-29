@@ -1,3 +1,4 @@
+import { CurtainPreview } from "./CurtainPreview";
 import { stopMusicForCurtain } from "./gameMusic";
 import { clearGameRun } from "./resetGameRun";
 import { HogwartsCover } from "./HogwartsCover";
@@ -140,7 +141,7 @@ function StoryPlayer() {
   };
   return (
     <main className={`story-runtime${previewDay && previewLead === "eric" ? " eric-preview-runtime" : ""}`}>
-      {!isTest && !coverOpened && !error ? <HogwartsCover onEnter={() => setCoverOpened(true)} /> : work ? (
+      {previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : !isTest && !coverOpened && !error ? <HogwartsCover onEnter={() => setCoverOpened(true)} /> : work ? (
         !isTest && !identity ? (
           <section className="hogwarts-entry" aria-label="霍格沃茨入学登记">
             <div className="hogwarts-form">
