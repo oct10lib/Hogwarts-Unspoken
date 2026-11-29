@@ -18,7 +18,7 @@ export const musicCredits = [
 ] as const;
 export const curtainThanks = [
   "感谢你的赴约。",
-  "不必急着告别，霍格沃茨还有下一个冬天。",
+  "不必急着告别\n霍格沃茨还有下一个冬天。",
   "Thank you for sharing this winter with us.",
   "There's no need to say goodbye just yet. There is always another winter at Hogwarts.",
 ] as const;

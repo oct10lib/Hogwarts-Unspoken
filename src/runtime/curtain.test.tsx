@@ -13,7 +13,7 @@ test("all seven characters and three endings retain their prose and offer only C
 test("credits keep every supplied reference, composer, film and final wording", () => {
  expect(references).toHaveLength(6);expect(musicCredits).toHaveLength(8);
  expect(musicCredits.map(item=>item[0])).toEqual(["Hedwig’s Theme","Harry’s Wondrous World","Hogwarts’ Hymn","Christmas at Hogwarts","Nimbus 2000","Fireworks","Potter Waltz","Lumos! (Hedwig’s Theme)"]);
- expect(curtainThanks).toEqual(["感谢你的赴约。","不必急着告别，霍格沃茨还有下一个冬天。","Thank you for sharing this winter with us.","There's no need to say goodbye just yet. There is always another winter at Hogwarts."]);
+ expect(curtainThanks).toEqual(["感谢你的赴约。","不必急着告别\n霍格沃茨还有下一个冬天。","Thank you for sharing this winter with us.","There's no need to say goodbye just yet. There is always another winter at Hogwarts."]);
 });
 test("restart deletes this run's identity, scenes, mail, gifts, album, dates, audio and curtain, preserving other runs and preferences", () => {
  const run="run-123",data=new Map([
