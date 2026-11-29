@@ -48,7 +48,12 @@ export function StudentArchive({ onComplete, preview = false }: { onComplete: ()
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [entry.id, index, replay, preview]);
-  const replayPage = () => { setTurning(false); setReplay(value => value + 1); };
+  const replayPage = () => {
+    // Unlock both media elements inside this gesture, including on mobile Safari.
+    startArchiveMusic();
+    void archiveVoice().play().catch(() => { /* The effect retains the visible retry control. */ });
+    setTurning(false); setReplay(value => value + 1);
+  };
   return <section className={`student-archive archive-${entry.house}`} aria-label="霍格沃茨学生档案" data-student={entry.id} data-turning={turning}>
     <div className="archive-dust" aria-hidden="true">{Array.from({ length: 20 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 100}%`, animationDelay: `${-i * .7}s` }} />)}</div>
     <article className="archive-leaf" key={entry.id}>
