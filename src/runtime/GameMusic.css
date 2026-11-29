@@ -2,3 +2,4 @@
 .story-runtime:has(.hogwarts-music-control) .hogwarts-player-menu{right:54px;max-width:calc(100vw - 104px)}
 .hogwarts-music-control:focus-visible{outline:2px solid #e5c57d;outline-offset:3px}
 .story-runtime:has(.hogwarts-music-control) .hogwarts-device-top{justify-content:flex-start;gap:10px}
+.story-runtime:has(.hogwarts-ending) .hogwarts-music-control{right:90px}

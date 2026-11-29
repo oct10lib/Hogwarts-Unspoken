@@ -186,9 +186,10 @@ it.each([
       expect(html).toContain(qEndingCopy(kind).text);
       expect(html).toContain('src="./portraits/q.webp" alt="池昌民"');
       expect(html).toContain(`好感度 ${score}% · 嫉妒值 3%`);
-      expect(html).toContain('class="ending-back"');
+      expect(html).not.toContain('class="ending-back"');
       expect(html).toContain('class="ending-restart"');
-      expect(html).toContain(">重新开始</button>");
+      expect(html).not.toContain(">重新开始</button>");
+      expect(html).toContain(">继续</button>");
       expect(html).not.toContain("保存结局画面");
       expect(html).not.toContain(">归档</button>");
     }

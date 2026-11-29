@@ -1,0 +1,36 @@
+@font-face{font-family:"Curtain Cinzel";src:url("/fonts/curtain-cinzel.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Curtain Cormorant";src:url("/fonts/curtain-cormorant.ttf") format("truetype");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Curtain Cormorant Italic";src:url("/fonts/curtain-cormorant-italic.ttf") format("truetype");font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Curtain Chinese";src:url("/fonts/curtain-noto.ttf") format("truetype");font-weight:400;font-display:swap}
+.curtain-page{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#423327,#15120f 85%);color:#59412d;overflow:hidden}
+.curtain-paper{position:relative;width:min(92vw,850px);height:92dvh;max-height:1050px;isolation:isolate;background-color:#e8d6b1;background-image:radial-gradient(ellipse at 0 20%,#4c2b1b70,transparent 12%),radial-gradient(ellipse at 100% 92%,#4f2a1966,transparent 15%),radial-gradient(ellipse at 98% 0,#7c4c2a50,transparent 11%),repeating-linear-gradient(88deg,#fff6db17 0 1px,transparent 1px 4px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.1' filter='url(%23g)'/%3E%3C/svg%3E");box-shadow:inset 0 0 35px #63402080,0 10px 55px #0007;clip-path:polygon(1% 0,13% .6%,26% .1%,39% .4%,51% 0,63% .5%,77% .1%,90% .5%,99% 0,99.5% 9%,99% 21%,100% 38%,99.4% 52%,100% 70%,99.4% 84%,100% 99%,86% 99.5%,73% 99%,59% 100%,44% 99.4%,29% 100%,14% 99.4%,0 100%,.5% 82%,0 65%,.6% 47%,0 30%,.6% 12%)}
+.curtain-ornament{position:absolute;top:20px;left:25%;width:50%;height:32px;color:#9e8056;opacity:.65;pointer-events:none}
+.curtain-credits-window{position:absolute;inset:65px 10% 45px;overflow:hidden;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.curtain-roll{position:absolute;top:0;left:0;right:0;transform:translateY(100vh);text-align:center;will-change:transform}
+.curtain-roll h1{font:500 clamp(26px,3.5vw,30px)/1.4 "Curtain Cinzel",serif;color:#503522;letter-spacing:.06em;margin:0 0 14px;overflow-wrap:normal}
+.curtain-section-chinese{font:400 16px/1.7 "Curtain Chinese",serif;letter-spacing:.12em;color:#806747;margin:0}
+.curtain-rule{height:1px;width:105px;background:#9e8056;margin:28px auto 42px}
+.curtain-roll article{margin:0 0 39px}
+.curtain-roll h2{font:500 clamp(20px,2.8vw,22px)/1.4 "Curtain Cormorant",serif;color:#59412d;margin:0 0 12px}
+.curtain-chinese{font:400 clamp(14px,2vw,16px)/1.95 "Curtain Chinese",serif;color:#806747;margin:0 auto;max-width:540px}
+.curtain-composer{font:400 18px/1.55 "Curtain Cormorant",serif;color:#70563c;margin:5px 0}
+.curtain-film{font:italic 400 18px/1.55 "Curtain Cormorant Italic",serif;color:#70563c;margin:5px auto 0;max-width:460px}
+.curtain-music-credits{margin-top:70px}.curtain-music-credits article{margin-bottom:40px}
+.curtain-copyright{font:italic 400 17px/1.6 "Curtain Cormorant Italic",serif;color:#70563c;margin:55px auto 12px;max-width:450px}
+.curtain-thanks{box-sizing:border-box;height:100%;padding:70px clamp(24px,7vw,70px) 45px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:35px}
+.curtain-thanks-copy h1{font:400 clamp(27px,4vw,36px)/1.6 "Curtain Chinese",serif;color:#503522;margin:0 0 24px;letter-spacing:.08em}
+.curtain-thanks-copy h2{font:400 clamp(21px,3vw,28px)/1.85 "Curtain Chinese",serif;color:#503522;margin:0 auto 35px;max-width:620px}
+.curtain-thanks-copy h2 span{display:block}
+.curtain-thanks-copy p{font:italic 500 clamp(17px,2.5vw,22px)/1.65 "Curtain Cormorant Italic",serif;color:#806747;max-width:570px;margin:14px auto}
+.curtain-thanks-copy>*{animation:curtain-ink 2.2s ease-out both;animation-delay:calc(var(--ink-delay,0ms) - var(--thanks-elapsed))}
+.curtain-thanks-copy h2{--ink-delay:900ms}.curtain-thanks-copy p:nth-child(3){--ink-delay:1800ms}.curtain-thanks-copy p:nth-child(4){--ink-delay:2900ms}
+.curtain-actions{display:flex;justify-content:center;gap:22px;animation:curtain-ink 1s ease-out both;z-index:2}
+.curtain-actions button{border:1px solid #9e8056;background:#f3e5c875;color:#503522;border-radius:3px;padding:10px 24px;font:400 15px "Curtain Chinese",serif;cursor:pointer;min-width:94px}
+.curtain-actions button:hover{background:#f9edda}.curtain-actions button:focus-visible{outline:2px solid #70563c;outline-offset:4px}
+.curtain-gold{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.curtain-gold i{position:absolute;width:3px;height:3px;border-radius:50%;background:#d7b56a;box-shadow:0 0 6px #d7b56a80;animation:curtain-dust 9s ease-in-out infinite}
+.story-runtime:has(.curtain-page) .hogwarts-player-menu{display:none}
+@keyframes curtain-ink{from{opacity:0;filter:blur(2px);transform:translateY(2px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes curtain-dust{0%,100%{opacity:0;transform:translate(0,20px)}40%,70%{opacity:.55}80%{transform:translate(12px,-35px)}}
+@media(max-width:480px){.curtain-paper{width:96vw;height:96dvh}.curtain-credits-window{inset:60px 8% 30px}.curtain-roll h1{font-size:26px}.curtain-thanks{padding:60px 24px 28px;gap:25px}.curtain-actions{gap:15px}.curtain-thanks-copy h2{font-size:21px}}
+@media(max-height:650px){.curtain-thanks{gap:16px;padding-top:45px;padding-bottom:20px}.curtain-thanks-copy h1{font-size:25px;margin-bottom:12px}.curtain-thanks-copy h2{font-size:19px;margin-bottom:18px}.curtain-thanks-copy p{font-size:16px;margin:10px auto}}
+@media(prefers-reduced-motion:reduce){.curtain-gold i{animation:none}}

@@ -71,3 +71,9 @@ test("advancing beyond December 31 clears any remaining queued songs", () => {
  expect(audio.paused).toBe(true);expect(JSON.parse(saved()!).pending).toEqual([]);
  audio.dispatchEvent(new Event("ended"));expect(player.active).toBe(false);
 });
+test("Continue switches from December 31 to Fireworks immediately, clearing queued calendar music", () => {
+ const {audio,player,saved}=setup();player.enterDay(31);audio.currentTime=29;player.playCurtain();
+ expect(audio.src).toContain("curtain-fireworks.m4a");expect(audio.currentTime).toBe(0);expect(audio.paused).toBe(false);
+ expect(JSON.parse(saved()!).pending).toEqual([]);expect(audio.loop).toBe(false);
+ player.enterDay(31);expect(audio.src).toContain("curtain-fireworks.m4a");
+});

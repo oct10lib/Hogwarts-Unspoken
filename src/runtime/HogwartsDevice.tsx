@@ -1,3 +1,4 @@
+import { curtainStorageKey, readCurtainSnapshot } from "./curtainContent";
 import { useGameMusic } from "./GameMusic";
 import { QSceneDialogue } from "./QSceneDialogue";
 import { QMatchExpansion, qConditionalLines } from "./QMatchExpansion";
@@ -108,6 +109,7 @@ export function HogwartsDevice({ work: original, identity, contacts, onRestart, 
   const hyunjaePreview = selectedLeadId === "hyunjae" && previewDay === sharedRules.confessionDay;
   const qStorageKey = qProgressKey(identity);
   const identityKey = previewDay ? `review-${selectedLeadId}-day${previewDay}${previewEnding ? `-${previewEnding}` : ""}` : identity ? identity.runId ?? [identity.name, identity.house, identity.year].join("-") : "";
+  const curtainKey = curtainStorageKey(`${identityKey}:${selectedLeadId}`);
   const isJcode = selectedLeadId === "jacob";
   const isYounghoon = selectedLeadId === "younghoon";
   const isSunwoo = selectedLeadId === "sunwoo";
@@ -308,7 +310,7 @@ export function HogwartsDevice({ work: original, identity, contacts, onRestart, 
   const [otherFinished, setFinished] = useState(isQ && finalSceneRead && finalMemoryAcknowledged);
   const finished = usesScript ? day === 31 && !!jcode.done : otherFinished;
   const finalMemoryOpen = finalSceneRead && !sceneOpen && !finalMemoryAcknowledged;
-  const [showEnding, setShowEnding] = useState(!restoredQ.reviewingEnding);
+  const [showEnding, setShowEnding] = useState(!restoredQ.reviewingEnding && (Boolean(previewDay) || readCurtainSnapshot(curtainKey)?.screen !== "review"));
   const sharedEnding = state.endings.includes(`${selectedLeadId}-together`) ? {
     kind: "together" as const, title: "恋人结局 · 雪停之前", text: "他在石拱门下牵住了你的手。你们谁都没催着走。等窗外的雪停下来，你才发现，刚才还冻得发僵的那只手，已经暖了。",
     memory: "再经过那道石拱门时，他看见了槲寄生，这次什么也没说，只是牵住了你的手。",
@@ -643,7 +645,7 @@ export function HogwartsDevice({ work: original, identity, contacts, onRestart, 
   if (finished && showEnding) {
     const character = contacts.find(contact => contact.id === selectedLeadId) ?? { id: "hyunjae", name: "李贤在" };
     const stats = relationship(character.id, state);
-    return <>{musicControl}<HogwartsEnding kind={ending.kind} text={ending.text} character={character}
+    return <>{musicControl}<HogwartsEnding saveKey={curtainKey} preview={Boolean(previewDay)} kind={ending.kind} text={ending.text} character={character}
       affinity={previewEnding && !isQ ? { together: 100, friends: 80, unspoken: 79 }[previewEnding] : stats.affinity} jealousy={stats.jealousy} showFriendGift={!usesScript || isHyunjaeExpanded} onRestart={onRestart} onBack={() => { setActive("calendar"); setShowEnding(false); }} /></>;
   }
   return <div className="hogwarts-device-stage">

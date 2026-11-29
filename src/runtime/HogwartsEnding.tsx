@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { CurtainPage } from "./CurtainPage";
+import { readCurtainSnapshot, writeCurtainSnapshot } from "./curtainContent";
+import { startCurtainMusic } from "./gameMusic";
 import "./HogwartsEnding.css";
 
 type EndingKind = "together" | "unspoken" | "friends";
 type Props = {
   kind: EndingKind; text: string; character: { id: string; name: string };
+  saveKey?: string; preview?: boolean;
   showFriendGift?: boolean; affinity: number; jealousy: number; onBack: () => void; onRestart: () => void;
 };
 
@@ -85,13 +88,14 @@ function EndingArt({kind}: {kind: EndingKind}) {
   </>;
 }
 
-export function HogwartsEnding({kind,text,character,affinity,jealousy,onBack,onRestart,showFriendGift = true}: Props) {
+export function HogwartsEnding({kind,text,character,affinity,jealousy,onBack,onRestart,showFriendGift = true,saveKey = "foundphone-curtain-v1:preview",preview = false}: Props) {
   const [sealed, setSealed] = useState(false);
   const [gift, setGift] = useState(false);
+  const [curtain, setCurtain] = useState(() => !preview && ["credits", "thanks"].includes(readCurtainSnapshot(saveKey)?.screen ?? ""));
+  if (curtain) return <CurtainPage saveKey={saveKey} preview={preview} onBack={onBack} onRestart={onRestart} />;
   return <div className="hogwarts-device-stage"><div className="hogwarts-device">
     <main className="hogwarts-ending" data-kind={kind} data-sealed={sealed} aria-label="31天结算">
-      <button className="ending-back" type="button" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> 返回</button>
-      <button className="ending-restart" type="button" onClick={onRestart}>重新开始</button>
+      <button className="ending-restart" type="button" onClick={() => { writeCurtainSnapshot(saveKey, { screen: "credits", elapsed: 0, duration: 0 }, preview); startCurtainMusic(); setCurtain(true); }}>继续</button>
       <svg xmlns="http://www.w3.org/2000/svg" className="ending-art" viewBox="0 0 600 360" role="img"
         aria-label={kind === "together" ? "月光下的黑湖与霍格沃茨" : kind === "unspoken" ? "窗纱轻动的城堡长廊" : "壁炉旁的公共休息室"}>
         <EndingArt kind={kind} />

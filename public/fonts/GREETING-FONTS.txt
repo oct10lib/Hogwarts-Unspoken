@@ -22,3 +22,8 @@ Younghoon Day 13 paper note:
 - younghoon-note-casual.ttf: Zhi Mang Xing, original outlines subset for first/third lines; ZhiMangXing-OFL.txt.
 - younghoon-note-neat.ttf: Long Cang, original outlines subset for player reply; LongCang-OFL.txt.
 Sources as above; no synthetic bold or italic.
+
+Curtain credits: Cinzel Medium (500), Cormorant Garamond variable regular/italic, Noto Serif SC Regular (400).
+Sources: google/fonts ofl/cinzel, ofl/cormorantgaramond, ofl/notoserifsc.
+SIL OFL licenses: Cinzel-OFL.txt, CormorantGaramond-OFL.txt, NotoSerifSC-OFL.txt.
+Subset to the supplied curtain text for self-hosted delivery; original glyph outlines retained.

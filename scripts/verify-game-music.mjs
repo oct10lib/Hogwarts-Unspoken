@@ -57,14 +57,13 @@ for(const day of (process.env.MUSIC_FINALE_ONLY?[]:[6,12,24])){
  await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
  await page.getByRole('main',{name:'31天结算'}).waitFor();await page.mouse.click(190,420);
  await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('dec31-finale.m4a')&&!a.paused&&a.currentTime>.15));
- await page.getByRole('button',{name:'返回',exact:true}).click();await page.getByRole('button',{name:'查看结局',exact:true}).click();
- await page.getByRole('main',{name:'31天结算'}).waitFor();
- assert.equal(await page.evaluate(()=>window.__musicAudios.filter(a=>a.src.includes('/music/')).length),1,'reading ending must preserve the same audio');
- await page.evaluate(()=>window.dispatchEvent(new Event('foundphone:curtain-start')));
- assert.ok(await page.evaluate(()=>window.__musicAudios.findLast(a=>a.src.includes('/music/')).paused));
+ await page.getByRole('button',{name:'继续',exact:true}).click();
+ await page.getByRole('main',{name:'谢幕',exact:true}).waitFor();
+ await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('curtain-fireworks.m4a')&&!a.paused&&a.currentTime>.15));
+ assert.equal(await page.evaluate(()=>window.__musicAudios.filter(a=>a.src.includes('/music/')).length),1,'Continue must switch the existing player without overlapping music');
  await page.reload();await page.getByRole('button',{name:'推开霍格沃茨的大门'}).click();
- await page.getByRole('main',{name:'31天结算'}).waitFor();
- assert.equal(await page.evaluate(()=>window.__musicAudios.filter(a=>a.src.includes('/music/')).length),0,'curtain transition must stay stopped after refresh');
- console.log('PASS finale music plays on ending page; curtain transition stops without adding a Continue button');
+ await page.getByRole('main',{name:'谢幕',exact:true}).waitFor();
+ await page.waitForFunction(()=>window.__musicAudios.some(a=>a.src.includes('curtain-fireworks.m4a')&&!a.paused));
+ console.log('PASS ending Continue switches immediately to Fireworks and restores curtain playback after refresh');
 }
 await browser.close();assert.deepEqual(errors,[]);

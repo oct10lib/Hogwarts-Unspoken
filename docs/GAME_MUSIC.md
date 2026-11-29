@@ -4,12 +4,6 @@
 
 Each cue plays once. Date changes preserve playback position; a later cue waits for unfinished music. Playback progress and the queue are saved per player run. Date previews never write normal playback progress. The global sound preference is independent of story saves.
 
-December 31 music remains active on the ending page. Returning to that day's schedule and reopening the ending must not restart it. The future curtain scene is a hard boundary: call the exported function below from the future Continue handler **before** starting curtain music:
+December 31 music remains active on the ending page. Continue calls `startCurtainMusic()` before opening the credits: this immediately stops calendar music, clears queued tracks and starts the user-supplied Fireworks on the same audio element. The global note/muted-note control applies to both calendar and curtain audio. Returning from the final thanks stops curtain music and opens the read-only day-31 schedule.
 
-```ts
-import { stopMusicForCurtain } from "./gameMusic";
-stopMusicForCurtain();
-// Then open the curtain scene and start its separately supplied audio.
-```
-
-This immediately pauses calendar music, clears pending tracks and saves the stopped state, so reloading does not restart it. Advancing beyond day 31 also stops it. No curtain scene or new Continue button is implemented yet.
+Curtain progress is saved separately by run and lead in `foundphone-curtain-v1`. Rolling credits resume after refresh; final thanks remain after their reveal. Explicit restart calls `stopMusicForCurtain()` before deleting all current-run keys, including music and curtain progress. Unrelated runs, unrelated app storage and the global music preference remain untouched. Preview progress is never written into the normal run.

@@ -1,3 +1,5 @@
+import { stopMusicForCurtain } from "./gameMusic";
+import { clearGameRun } from "./resetGameRun";
 import { HogwartsCover } from "./HogwartsCover";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -116,10 +118,10 @@ function StoryPlayer() {
   const chosen = houses.find(h => h.id === identity?.house);
   const selectedLead = loveInterests.find(m => m.id === loveInterest);
   const restart = () => {
-    if (previewDay) { location.reload(); return; }
-    if (!window.confirm("重新开始？本轮进度会结束，你将返回开局登记。")) return;
-    localStorage.removeItem(storageKey);
-    setCoverOpened(false);
+    stopMusicForCurtain();
+    if (!previewDay && identity) clearGameRun(localStorage, identity);
+    if (previewDay) history.replaceState({}, "", location.pathname);
+    setCoverOpened(true);
     setIdentity(null);
     setName("");
     setHouse("");

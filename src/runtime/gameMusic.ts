@@ -4,6 +4,7 @@ export const gameMusicTracks = [
   { day: 24, id: "waltz", title: "圆舞曲", file: "dec24-waltz.m4a" },
   { day: 31, id: "finale", title: "跨年", file: "dec31-finale.m4a" },
 ] as const;
+export const curtainTrack = { id: "curtain", title: "Fireworks", file: "curtain-fireworks.m4a" } as const;
 type SavedMusic = { triggered: number[]; track?: string; position: number; finished: boolean; pending?: string[] };
 export type MusicAudio = Pick<HTMLAudioElement, "src" | "currentTime" | "volume" | "loop" | "paused" | "duration" | "preload" | "play" | "pause" | "load" | "addEventListener" | "removeEventListener">;
 export class GameMusicPlayer {
@@ -23,7 +24,7 @@ export class GameMusicPlayer {
     audio.addEventListener("ended", this.ended);
     if (this.track && !this.state.finished) this.loadTrack();
   }
-  get track() { return gameMusicTracks.find(track => track.id === this.state.track); }
+  get track() { return [...gameMusicTracks, curtainTrack].find(track => track.id === this.state.track); }
   get active() { return Boolean(this.track && !this.state.finished); }
   private save() { try { this.write(JSON.stringify(this.state)); } catch { /* Continue playback if storage is unavailable. */ } }
   private restorePosition = () => {
@@ -62,6 +63,10 @@ export class GameMusicPlayer {
     if (this.disposed || !this.enabled || !this.active || !this.audio.paused) return;
     void this.audio.play().catch(() => { /* Retry synchronously on the next user gesture. */ });
   };
+  playCurtain = () => {
+    this.audio.pause(); this.state = { ...this.state, track: curtainTrack.id, pending: [], position: 0, finished: false };
+    this.save(); this.loadTrack(); this.changed();
+  };
   stopForCurtain = () => {
     this.audio.pause();
     this.state = { ...this.state, finished: true, pending: [], position: this.audio.currentTime };
@@ -82,3 +87,6 @@ export class GameMusicPlayer {
 // Call this from the future ending-page Continue action, before starting curtain music.
 export const curtainMusicEvent = "foundphone:curtain-start";
 export function stopMusicForCurtain() { window.dispatchEvent(new Event(curtainMusicEvent)); }
+
+export const curtainPlayEvent = "foundphone:curtain-play";
+export function startCurtainMusic() { stopMusicForCurtain(); window.dispatchEvent(new Event(curtainPlayEvent)); }
