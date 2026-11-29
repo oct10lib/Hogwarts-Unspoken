@@ -1,0 +1,20 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:4182/';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true}),c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+if(process.env.ONLINE_FETCH)await(await import('../work/trusted-online-fetch.mjs')).attach(c);
+await c.addInitScript(()=>{
+ const Original=window.Audio;window.__curtainTiming={};window.__audios=[];
+ document.addEventListener('click',event=>{if(event.target.closest('.ending-restart'))window.__curtainTiming.clicked=performance.now();},true);
+ window.Audio=function(...args){const a=new Original(...args),play=a.play.bind(a);window.__audios.push(a);
+  a.play=()=>{if(a.src.includes('curtain-fireworks'))window.__curtainTiming.requested=performance.now();return play();};
+  a.addEventListener('playing',()=>{if(a.src.includes('curtain-fireworks'))window.__curtainTiming.playing=performance.now();});return a;};window.Audio.prototype=Original.prototype;
+});
+const p=await c.newPage();await p.goto(base);await p.evaluate(()=>{localStorage.setItem('foundphone-hogwarts-identity-v1',JSON.stringify({name:'核对',house:'ravenclaw',year:6,loveInterest:'younghoon',runId:'curtain-timing'}));localStorage.setItem('hogwarts-younghoon-v1:curtain-timing',JSON.stringify({day:31,beat:100,cursor:{position:0},clues:[],affinity:87,ending:'friends',done:true,open:false}));localStorage.removeItem('foundphone-curtain-v1:curtain-timing:younghoon');localStorage.removeItem('foundphone-music-v1:curtain-timing');localStorage.removeItem('foundphone-music-enabled-v1');});
+await p.reload();const preload=p.waitForResponse(r=>r.url().endsWith('/music/curtain-fireworks.m4a')&&r.request().resourceType()==='fetch');
+await p.getByRole('button',{name:'推开霍格沃茨的大门'}).click();const response=await preload;await response.finished();assert.equal(await p.evaluate(()=>window.__curtainTiming.requested),undefined,'preloading must not play Fireworks before Continue');
+await p.getByRole('main',{name:'31天结算'}).getByRole('button',{name:'继续',exact:true}).click();
+await p.waitForFunction(()=>window.__curtainTiming.playing>0);
+const timing=await p.evaluate(()=>window.__curtainTiming);assert.ok(timing.requested-timing.clicked<50);assert.ok(timing.playing-timing.clicked<1000,JSON.stringify(timing));
+assert.equal(await p.locator('.curtain-page[data-phase=credits]').count(),1);assert.equal(await p.evaluate(()=>window.__audios.filter(a=>a.src.includes('/music/')&&!a.paused).length),1);
+console.log('PASS immediate click playback request',Math.round(timing.requested-timing.clicked),'ms; audible playback event',Math.round(timing.playing-timing.clicked),'ms; one active audio');await b.close();

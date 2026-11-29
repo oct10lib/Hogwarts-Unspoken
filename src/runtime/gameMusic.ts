@@ -90,3 +90,11 @@ export function stopMusicForCurtain() { window.dispatchEvent(new Event(curtainMu
 
 export const curtainPlayEvent = "foundphone:curtain-play";
 export function startCurtainMusic() { stopMusicForCurtain(); window.dispatchEvent(new Event(curtainPlayEvent)); }
+
+let curtainPreload: Promise<void> | undefined;
+/** Warm the complete file while the player reads the ending; never await it in Continue. */
+export function preloadCurtainMusic(): Promise<void> {
+  return curtainPreload ??= fetch(`${import.meta.env.BASE_URL}music/${curtainTrack.file}`, { cache: "force-cache" })
+    .then(response => { if (!response.ok) throw new Error("Audio preload unavailable"); return response.arrayBuffer(); })
+    .then(() => undefined).catch(() => { curtainPreload = undefined; });
+}

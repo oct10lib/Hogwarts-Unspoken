@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { curtainPlayEvent, curtainMusicEvent, GameMusicPlayer } from "./gameMusic";
+import { curtainPlayEvent, curtainMusicEvent, GameMusicPlayer, preloadCurtainMusic } from "./gameMusic";
 import "./GameMusic.css";
 const preference = "foundphone-music-enabled-v1";
 export function useGameMusic({ day, runKey, preview = false }: { day: number; runKey: string; preview?: boolean }) {
@@ -26,7 +26,7 @@ export function useGameMusic({ day, runKey, preview = false }: { day: number; ru
       music.dispose(); player.current = null;
     };
   }, [runKey, preview]);
-  useEffect(() => { player.current?.enterDay(day); }, [day]);
+  useEffect(() => { player.current?.enterDay(day); if (day === 31) void preloadCurtainMusic(); }, [day]);
   if (!player.current?.active) return null;
   return <button className="hogwarts-music-control" type="button" aria-pressed={enabled} aria-label={enabled ? "关闭背景音乐" : "开启背景音乐"} title={player.current.track?.title} onClick={() => {
     const next = !enabled; enabledRef.current = next; setEnabled(next); player.current?.setEnabled(next);
