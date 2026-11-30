@@ -7,6 +7,7 @@
 .blackberry-shade{fill:#4c354e;opacity:0;animation:blackberry-shade 420ms steps(5,end) calc(var(--at) + var(--elapsed)) both}
 .blackberry-sour-face{transform-box:fill-box;transform-origin:center;animation:blackberry-squeeze 420ms ease-in-out calc(8050ms + var(--elapsed)) both}
 .hyunjae-blackberry-note[data-ready=true]{cursor:pointer}
+.blackberry-preview-complete{margin:auto;padding:28px;max-width:520px;text-align:center;color:#594c42;background:#f8f3e7;border-radius:8px}.blackberry-preview-complete h1{font-size:20px}.blackberry-preview-complete button,.blackberry-preview-complete a{display:block;margin:18px auto;color:inherit}
 @keyframes blackberry-paper-arrive{from{opacity:0;transform:translateY(7px) rotate(-.5deg)}to{opacity:1;transform:translateY(0) rotate(-.5deg)}}
 @keyframes blackberry-draw{from{stroke-dashoffset:1010}to{stroke-dashoffset:0}}
 @keyframes blackberry-shade{from{opacity:0}to{opacity:.4}}

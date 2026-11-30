@@ -1,4 +1,5 @@
 import { DesignerMark } from "./DesignerMark";
+import { HyunjaeBlackberryPreview } from "./HyunjaeBlackberryNote";
 import { CrestTransition } from "./CrestTransition";
 import { StudentArchive } from "./StudentArchive";
 import { prepareArchiveVoice, startArchiveMusic, stopArchiveMusic } from "./studentArchive";
@@ -150,6 +151,7 @@ function StoryPlayer() {
     stopArchiveMusic();
     setIdentity(next);
   };
+  if (previewMode === "hyunjae-blackberry") return <main className="story-runtime"><HyunjaeBlackberryPreview /></main>;
   return (
     <main className={`story-runtime${previewDay && previewLead === "eric" ? " eric-preview-runtime" : ""}`}>
       {(previewMode === "intro" || previewMode === "crest") && archiveDone ? <section className="student-archive"><div className="archive-leaf archive-preview-complete"><h1>Student Archive</h1><p>人物介绍已播放完毕</p><button type="button" onClick={() => { setArchiveDone(false); if (previewMode === "crest") setCrestVisible(true); }}>重新观看</button><a href={location.pathname}>返回游戏</a></div></section> : previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : crestVisible ? <CrestTransition onComplete={() => { stopArchiveMusic(); setCrestVisible(false); setArchiveDone(true); }} /> : !isTest && !coverOpened && !error ? <HogwartsCover onPrepareEnter={() => { if (!identity) { prepareArchiveVoice(); startArchiveMusic(); } }} onEnter={() => setCoverOpened(true)} /> : !isTest && !archiveDone && (previewMode === "intro" || !identity) ? <StudentArchive preview={previewMode === "intro"} onComplete={skipped => { if (crestEnabled && !skipped) setCrestVisible(true); else { stopArchiveMusic(); setArchiveDone(true); } }} /> : work ? (

@@ -57,3 +57,15 @@ export function HyunjaeBlackberryNote({ startedAt, onContinue }: { startedAt: nu
     </div>
   </dialog>, document.body);
 }
+
+/** Isolated animation review: never loads, changes, or clears a player's run. */
+export function HyunjaeBlackberryPreview() {
+  const [start, setStart] = useState(() => Date.now());
+  const [done, setDone] = useState(false);
+  return done ? <section className="blackberry-preview-complete">
+    <h1>黑莓纸条动画已播放完毕</h1>
+    <button onClick={() => { setStart(Date.now()); setDone(false); }}>重新观看</button>
+    <a href="?preview=hyunjae-day13">查看13日完整剧情</a>
+    <a href="./">返回正式游戏</a>
+  </section> : <HyunjaeBlackberryNote startedAt={start} onContinue={() => setDone(true)} />;
+}
