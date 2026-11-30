@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { WinterWishTag } from "./WinterWishTag";
 import { LibraryPaperNote } from "./LibraryPaperNote";
+import { HyunjaeBlackberryNote, blackberryMoment, BLACKBERRY_NARRATION } from "./HyunjaeBlackberryNote";
 import { SceneDialogue } from "./SceneDialogue";
 import { QuidditchPaper, QuidditchResult } from "./QuidditchPaper";
 import { spendGalleons } from "./MagicalShops";
@@ -38,14 +39,15 @@ export function HyunjaeExpandedScene({ progress: base, update: baseUpdate, ident
   const libraryNote = p.day === 4 && beat?.kind === "lines" && beat.lines?.some(line => line.body === "过了几秒，李贤在将自己的羊皮纸往前推了一点。");
   const lines = (beat?.kind === "lines" ? beat.lines ?? [] : beat?.kind === "choice" && p.option !== undefined ? beat.options![p.option].lines : [])
     .map(line => ({ ...line, body: text(line.body) })).filter(line => line.body.length > 0 && !(p.day === 7 && line.body === "他一本正经地说完，自己先笑了。" && p.hyunjaeChoices?.["06:3A"] !== 0));
-  const shownLines = libraryNote ? lines.filter(line => ![
+  const blackberry = blackberryMoment(p.day, lines);
+  const shownLines = (libraryNote ? lines.filter(line => ![
     "上面多出了一行很小的字。", "刚才是你先笑的。", "你拿起羽毛笔，在下面写了一行。", "明明是你先给我看的。",
     ...(!p.hyunjaeLibraryNoteRead ? ["他看完后，抿着嘴笑了一下，重新拿起自己的书。"] : []),
-  ].includes(line.body)) : lines;
+  ].includes(line.body)) : lines).filter(line => !blackberry || line.body !== BLACKBERRY_NARRATION);
   const treePhoto = p.day === 17 && lines.some(line => line.body === "你收到了一张魔法照片。");
   const next = (patch: Partial<HyProgress> = {}) => {
     const mail = beat?.channel === "mail" ? [
-      ...(beat.kind === "choice" && p.option !== undefined ? [{ speaker: "你", body: text(beat.options![p.option].body) }] : []), ...lines, ...(treePhoto ? [{ body: "照片｜圣诞树", photo: true }] : []),
+      ...(beat.kind === "choice" && p.option !== undefined ? [{ speaker: "你", body: text(beat.options![p.option].body) }] : []), ...(blackberry ? shownLines : lines), ...(treePhoto ? [{ body: "照片｜圣诞树", photo: true }] : []),
     ] : [];
     update({ beat: index + 1, option: undefined, cursor: { position: 0 },
       ...(mail.length ? { mailHistory: [...(p.mailHistory ?? []), { day: p.day, time: beat.time, lines: mail }] } : {}),
@@ -63,6 +65,8 @@ export function HyunjaeExpandedScene({ progress: base, update: baseUpdate, ident
   const clue = beat?.kind === "clue" ? beat.clue : undefined;
   const wish = beat?.kind === "wish";
   const content = <>
+    {blackberry && p.hyunjaeBlackberryNote && !p.hyunjaeBlackberryNote.done && <HyunjaeBlackberryNote startedAt={p.hyunjaeBlackberryNote.startedAt}
+      onContinue={() => next({ hyunjaeBlackberryNote: { ...p.hyunjaeBlackberryNote!, done: true } })} />}
     {!wish && <h2 id="hyunjae-expanded-title">{clue ? "魔法相册解锁新内容" : wish ? "寄给冬天的愿望" : <>李贤在 <small>· HYUNJAE</small></>}</h2>}
     {clue ? <><p>在魔法相册中查看「{clue.title}」。</p><button onClick={() => { onClue(clue.id); next({ clues: [...new Set([...p.clues, clue.id])] }); }}>继续</button></>
       : wish ? <WinterWishTag key={`${p.day}:${index}`} draft={p.hyunjaeWish?.draft ?? ""} submitted={p.hyunjaeWish?.submitted}
@@ -85,7 +89,10 @@ export function HyunjaeExpandedScene({ progress: base, update: baseUpdate, ident
                   ...(beat.id === "31:final" ? { ending: p.ending ?? (optionIndex === 2 ? "friends" : hyunjaeEndingFor(score + gain)) } : {}) });
               }}>{text(option.body)}</button>;
             })}
-          </div> : <SceneDialogue key={`${p.day}:${index}`} instantNarration checkpoint={p.cursor} onCheckpoint={cursor => update({ cursor })} onComplete={() => { if (!libraryNote || p.hyunjaeLibraryNoteRead) next(); }}>
+          </div> : <SceneDialogue key={`${p.day}:${index}`} instantNarration checkpoint={p.cursor} onCheckpoint={cursor => update({ cursor })} onComplete={() => {
+            if (blackberry && !p.hyunjaeBlackberryNote?.done) update({ hyunjaeBlackberryNote: { startedAt: p.hyunjaeBlackberryNote?.startedAt ?? Date.now() } });
+            else if (!libraryNote || p.hyunjaeLibraryNoteRead) next();
+          }}>
             {beat.kind === "choice" && note(player, text(beat.options![p.option!].body), true, -1)}
             {shownLines.map((line, i) => line.speaker ? note(line.speaker === "你" ? player : line.speaker, line.body, line.speaker === "你", i) : <p className="hogwarts-narration" key={i}>
               {highlight(line.body)}
