@@ -1,3 +1,4 @@
+import { SaveTransfer, SceneSaveTransferLink } from "./SaveTransfer";
 import { DesignerMark } from "./DesignerMark";
 import { HyunjaeBlackberryPreview } from "./HyunjaeBlackberryNote";
 import { CrestTransition } from "./CrestTransition";
@@ -151,9 +152,12 @@ function StoryPlayer() {
     stopArchiveMusic();
     setIdentity(next);
   };
+  if (new URLSearchParams(location.search).get("save") === "transfer") return <main className="story-runtime"><SaveTransfer /></main>;
   if (previewMode === "hyunjae-blackberry") return <main className="story-runtime"><HyunjaeBlackberryPreview /></main>;
   return (
     <main className={`story-runtime${previewDay && previewLead === "eric" ? " eric-preview-runtime" : ""}`}>
+      {!previewMode && !isTest && <SceneSaveTransferLink />}
+      {!previewMode && !isTest && (!coverOpened || (!identity && archiveDone && !crestVisible)) && <a className="save-transfer-shortcut" href="?save=transfer">存档迁移／导入</a>}
       {(previewMode === "intro" || previewMode === "crest") && archiveDone ? <section className="student-archive"><div className="archive-leaf archive-preview-complete"><h1>Student Archive</h1><p>人物介绍已播放完毕</p><button type="button" onClick={() => { setArchiveDone(false); if (previewMode === "crest") setCrestVisible(true); }}>重新观看</button><a href={location.pathname}>返回游戏</a></div></section> : previewMode === "curtain" || previewMode === "curtain-thanks" ? <CurtainPreview thanks={previewMode === "curtain-thanks"} /> : crestVisible ? <CrestTransition onComplete={() => { stopArchiveMusic(); setCrestVisible(false); setArchiveDone(true); }} /> : !isTest && !coverOpened && !error ? <HogwartsCover onPrepareEnter={() => { if (!identity) { prepareArchiveVoice(); startArchiveMusic(); } }} onEnter={() => setCoverOpened(true)} /> : !isTest && !archiveDone && (previewMode === "intro" || !identity) ? <StudentArchive preview={previewMode === "intro"} onComplete={skipped => { if (crestEnabled && !skipped) setCrestVisible(true); else { stopArchiveMusic(); setArchiveDone(true); } }} /> : work ? (
         !isTest && !identity ? (
           <section className="hogwarts-entry" aria-label="霍格沃茨入学登记">
@@ -229,6 +233,7 @@ function StoryPlayer() {
             {previewDay && <p role="status">{selectedLead?.name} · 第{previewDay}天单独预览 · 不影响正式进度 · <a href="./">返回正式游戏</a></p>}
             {!previewDay && !isTest && chosen && identity && <details className="hogwarts-reset hogwarts-player-menu">
               <summary>{chosen.name} {identity.year}年级 {identity.name}</summary>
+              <a className="save-transfer-link" href="?save=transfer">导出／导入存档</a>
               <button type="button" onClick={restart}>重新开始</button>
             </details>}
             <HogwartsDevice previewDay={previewDay} previewEnding={previewEnding} key={identity?.runId} work={work} identity={identity} contacts={loveInterests} onRestart={restart} />
