@@ -17,7 +17,7 @@ export function SceneSaveTransferLink() {
 }
 
 export function SaveTransfer() {
-  const [tab, setTab] = useState<"export" | "import">("export");
+  const [tab, setTab] = useState<"export" | "import">(() => new URLSearchParams(location.search).get("mode") === "import" ? "import" : "export");
   const [code, setCode] = useState("");
   const [candidate, setCandidate] = useState<GameSave>();
   const [exported, setExported] = useState<GameSave>();

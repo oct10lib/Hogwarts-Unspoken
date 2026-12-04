@@ -165,6 +165,11 @@ function StoryPlayer() {
               <img className="hogwarts-registration-crest" src={`${import.meta.env.BASE_URL}intro/crests/hogwarts.png`} alt="霍格沃茨校徽" />
               <p className="hogwarts-eyebrow">HOGWARTS SCHOOL OF WITCHCRAFT AND WIZARDRY</p>
               <h1>霍格沃茨入学登记</h1>
+              <div className="hogwarts-start-options" role="group" aria-label="开始方式">
+                <button type="button" onClick={() => document.getElementById("wizard-name")?.focus()}>重新登记</button>
+                <a href="?save=transfer&mode=import">导入存档继续</a>
+              </div>
+              <p className="hogwarts-start-hint">新旅程请填写下方资料；已有进度可导入存档，从上次停下的地方继续。</p>
               <div className="hogwarts-avatar-picker">
                 <label className="hogwarts-avatar-trigger" htmlFor="wizard-avatar">
                   {avatar ? <img src={avatar} alt="头像预览" /> : <span aria-hidden="true">＋</span>}

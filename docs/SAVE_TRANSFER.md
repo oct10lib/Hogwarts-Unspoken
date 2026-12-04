@@ -3,7 +3,9 @@
 旧站和 Cloudflare 使用相同的离线存档格式。不会上传玩家的贺卡、愿望或存档。
 
 旧站入口：https://oct10lib.github.io/Hogwarts-Unspoken/?save=transfer
-新站入口：https://hogwarts-unspoken.seoni081010.workers.dev/?save=transfer
+新站入口：https://hogwarts-unspoken.seoni081010.workers.dev/?save=transfer&mode=import
+
+新站入学登记页提供「重新登记」和「导入存档继续」两个入口。前者填写新资料，后者直接打开导入页。
 
 1. 使用原来游玩时的浏览器打开旧站，点击封页或右上角菜单中的存档迁移。
    普通剧情对话窗口也有入口，可在一天中途迁移。
