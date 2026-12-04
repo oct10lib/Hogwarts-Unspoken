@@ -221,7 +221,8 @@ export function SunwooScene({route = "sunwoo", progress, update, identityKey, sc
     : <dialog ref={node => { if(node && !node.open) node.showModal(); }} onCancel={event=>event.preventDefault()}
       className={`hogwarts-scene${clue ? " hogwarts-clue" : ""}`} aria-labelledby={sceneId}>{hostedContent}</dialog>;
   return <>{scene}{catHatOpen && progress.juyeonCatHat && <JuyeonCatHat startedAt={progress.juyeonCatHat.startedAt} onContinue={() => next({ juyeonCatHat: { ...progress.juyeonCatHat!, done: true } })} />}{christmasOpen && progress.ericChristmasCard && <EricChristmasCard player={player} startedAt={progress.ericChristmasCard.startedAt}
-    onContinue={() => next({ ericChristmasCard: { ...progress.ericChristmasCard!, done: true } })} />}{birthdayOpen && <EricBirthdayCard entry={birthdayEntry ?? { draft: "" }}
+    onContinue={() => next({ ericChristmasCard: { ...progress.ericChristmasCard!, done: true } })} />}{birthdayOpen && <EricBirthdayCard entry={birthdayEntry ?? { draft: "" }} player={player} identityKey={identityKey}
+    onDelivered={body => update({ ericBirthdayCard: { ...birthdayEntry, draft: body, submitted: body, delivered: true } })}
     onDraft={draft => { if (birthdayEntry?.submitted === undefined) update({ ericBirthdayCard: { ...birthdayEntry, draft } }); }}
     onSubmit={() => { if (birthdayEntry?.submitted === undefined && birthdayEntry?.draft.trim()) update({ ericBirthdayCard: { ...birthdayEntry, submitted: birthdayEntry.draft } }); }}
     onContinue={() => { if (birthdayEntry?.submitted !== undefined) update({ ericBirthdayCard: { ...birthdayEntry, done: true } }); }} />}{ericStarOpen && ericStarStart && <EricPaperStar startedAt={ericStarStart} />}{chartOpen && progress.juyeonStarChart && <JuyeonStarChart startedAt={progress.juyeonStarChart.startedAt}

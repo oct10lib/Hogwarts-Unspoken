@@ -1,0 +1,10 @@
+import { readFile, writeFile } from "node:fs/promises";
+const databaseId = process.argv[2];
+if (!/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(databaseId || "")) throw Error("请提供 Cloudflare D1 数据库 ID（不是密钥）");
+const path = new URL("../wrangler.jsonc", import.meta.url);
+const config = JSON.parse(await readFile(path, "utf8"));
+config.main = "src/server/cardInbox.ts";
+config.assets = { ...config.assets, binding: "ASSETS", run_worker_first: ["/api/cards/*", "/admin/cards", "/admin/cards/*"] };
+config.d1_databases = [{ binding: "CARDS_DB", database_name: "hogwarts-birthday-cards", database_id: databaseId, migrations_dir: "cloudflare/migrations" }];
+await writeFile(path, JSON.stringify(config, null, 2) + "\n");
+console.log("已配置生日贺卡 Worker 和 D1 绑定，未写入任何密钥。");

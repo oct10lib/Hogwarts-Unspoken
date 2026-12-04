@@ -12,3 +12,6 @@
 .eric-birthday-card .eric-birthday-sheet button:focus-visible, .eric-birthday-sheet textarea:focus-visible { outline: 2px solid #a18763; }
 @keyframes eric-birthday-appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .eric-birthday-card { animation: none; } }
+
+.eric-birthday-sheet footer { gap: 10px; flex-wrap: wrap; }
+.eric-birthday-delivery { font-size: 12px; line-height: 1.6; color: #725b44; }
