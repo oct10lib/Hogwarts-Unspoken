@@ -248,4 +248,10 @@ function StoryPlayer() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<><StoryPlayer /><DesignerMark /></>);
+const root = createRoot(document.getElementById("root")!);
+const isolatedPreviewMode = new URLSearchParams(location.search).get("preview");
+if (isolatedPreviewMode === "animations" || isolatedPreviewMode?.startsWith("animation-")) {
+  void import("./AnimationPreviews").then(({ AnimationPreviews }) => root.render(<><AnimationPreviews mode={isolatedPreviewMode} /><DesignerMark /></>));
+} else {
+  root.render(<><StoryPlayer /><DesignerMark /></>);
+}
