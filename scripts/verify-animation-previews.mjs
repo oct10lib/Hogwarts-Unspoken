@@ -36,7 +36,7 @@ for (const entry of seedEntries) {
     const id = entry.id;
     if (id === 'intro') { await click(p.getByRole('button', { name: '▷ 播放本页' })); }
     else if (id === 'cover') { await click(p.getByRole('button', { name: '推开霍格沃茨的大门' })); await p.clock.runFor(1500); }
-    else if (id === 'map') { await click(p.getByRole('button', { name: '展开羊皮卷轴' })); await p.clock.runFor(4000); await click(p.getByRole('button', { name: '我庄严宣誓，我不干好事', exact: true })); await p.clock.runFor(4000); assert.equal(await p.locator('.marauder-stage').getAttribute('data-stage'), 'map'); await click(p.getByRole('button', { name: '恶作剧完毕' })); await p.clock.runFor(4000); }
+    else if (id === 'map') { await p.getByRole('button', { name: '展开羊皮卷轴' }).click(); await p.clock.runFor(4000); await p.getByRole('button', { name: '我庄严宣誓，我不干好事', exact: true }).click(); await p.clock.runFor(4000); assert.equal(await p.locator('.marauder-stage').getAttribute('data-stage'), 'map'); await p.getByRole('button', { name: '恶作剧完毕' }).click(); await p.clock.runFor(4000); }
     else if (id.startsWith('ending-')) { await click(p.getByRole('button', { name: '盖上结局印章' })); assert.equal(await p.locator('.ending-seal').getAttribute('aria-pressed'), 'true'); assert(await p.locator('.ending-seal-caption').textContent()); }
     else if (id === 'curtain') { await p.waitForFunction(() => document.querySelector('.curtain-roll')?.getAnimations().length); await p.locator('.curtain-roll').evaluate(e => e.getAnimations().forEach(a => a.finish())); await p.clock.runFor(3500); }
     else if (id === 'thanks') { await p.clock.runFor(7000); }

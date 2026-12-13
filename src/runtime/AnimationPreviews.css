@@ -16,3 +16,6 @@
 .animation-wish-preview::backdrop { background:#111c21bd; }
 .animation-wish-preview .winter-wish-tag { margin:45px auto 0; }
 .animation-map-preview { max-width:900px; margin:auto; padding:24px; }
+
+.animation-map-preview.hogwarts-device { width:100%; min-height:0; box-sizing:border-box; border:0; border-radius:0; background:transparent; box-shadow:none; display:block; overflow:visible; }
+.animation-map-hint { margin:0 0 18px; color:#d8c9a9; text-align:center; font-size:14px; line-height:1.8; }

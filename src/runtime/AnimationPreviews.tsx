@@ -117,7 +117,7 @@ function AnimationBody({ entry, onComplete }: { entry: AnimationEntry; onComplet
     case "cover": return <HogwartsCover onEnter={onComplete} />;
     case "intro": return <StudentArchive preview onComplete={onComplete} />;
     case "crests": return <CrestTransition onComplete={onComplete} />;
-    case "map": return <div className="animation-map-preview"><MaraudersMap day={12} time="10:30" selectedId="hyunjae" /></div>;
+    case "map": return <div className="animation-map-preview hogwarts-device"><p className="animation-map-hint">点击羊皮卷轴展开，再点击誓词查看地图。</p><MaraudersMap day={12} time="10:30" selectedId="hyunjae" /></div>;
     case "curtain": return <CurtainPreview />;
     case "thanks": return <CurtainPreview thanks />;
     case "wager": return result ? <QuidditchResult won={team === "斯莱特林"} stake={stake} onContinue={onComplete} /> : <QuidditchPaper team={team} stake={stake} error="" onTeam={setTeam} onStake={setStake} onSubmit={() => setResult(true)} onReturn={onComplete} />;
